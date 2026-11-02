@@ -4,11 +4,12 @@ import Photography, { meta as photography } from "@/content/projects/photography
 import TrailWise, { meta as trailwise } from "@/content/projects/trailwise.mdx";
 import { ProjectLink } from "./project-link";
 
-const PROJECTS = [
-  { Body: TrailWise, meta: trailwise },
-  { Body: ByHand, meta: byhand },
-  { Body: Photography, meta: photography },
-  { Body: Blurdle, meta: blurdle },
+/** `slug` is the file in content/projects — the markdown route reads it. */
+export const PROJECTS = [
+  { slug: "trailwise", Body: TrailWise, meta: trailwise },
+  { slug: "byhand", Body: ByHand, meta: byhand },
+  { slug: "photography", Body: Photography, meta: photography },
+  { slug: "blurdle", Body: Blurdle, meta: blurdle },
 ];
 
 /** Server component — the Projects window body. Renders every project's MDX with

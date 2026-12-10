@@ -1,7 +1,7 @@
 "use client";
 
-import posthog from "posthog-js";
 import type { ReactNode } from "react";
+import { capture } from "./consent";
 
 interface ProjectLinkProps {
   href?: string;
@@ -12,7 +12,7 @@ interface ProjectLinkProps {
 export function ProjectLink({ href, title, children }: ProjectLinkProps) {
   const handleClick = () => {
     if (href) {
-      posthog.capture("project_link_clicked", { project_title: title, project_url: href });
+      capture("project_link_clicked", { project_title: title, project_url: href });
     }
   };
 

@@ -1,7 +1,7 @@
 "use client";
 
-import posthog from "posthog-js";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
+import { capture } from "./consent";
 
 interface ContactLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   href?: string;
@@ -14,7 +14,7 @@ export function ContactLink({ href = "", children, ...rest }: ContactLinkProps) 
   const handleClick = () => {
     if (external) {
       const label = typeof children === "string" ? children : href;
-      posthog.capture("contact_link_clicked", { link_url: href, link_label: label });
+      capture("contact_link_clicked", { link_url: href, link_label: label });
     }
   };
 

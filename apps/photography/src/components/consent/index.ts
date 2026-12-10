@@ -1,2 +1,2 @@
 export { CookieBanner } from "./CookieBanner";
-export { applyConsent, type Consent, readConsent } from "./consent";
+export { applyConsent, type Consent, capture, readConsent } from "./consent";

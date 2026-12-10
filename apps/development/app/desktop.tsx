@@ -3,8 +3,8 @@
 import { CrtScreen, CrtStage, MotionToggle } from "@portfolio/crt";
 import { DesktopIcon, Taskbar, useWindows, Window, WindowManagerProvider } from "@portfolio/ui";
 import dynamic from "next/dynamic";
-import posthog from "posthog-js";
 import { type ComponentType, type ReactNode, useEffect, useRef } from "react";
+import { capture } from "./consent";
 import { CookieSettingsButton } from "./cookie-banner";
 import { pathOf, routeOf, titleOf } from "./routes";
 
@@ -137,9 +137,9 @@ function DesktopInner({ panels }: { panels: Panel[] }) {
         .querySelector<HTMLElement>(`[data-window-id="${p.id}"] .rd-window__titlebar`)
         ?.focus();
     }, 0);
-    posthog.capture("panel_opened", { panel_id: p.id, panel_title: p.title });
+    capture("panel_opened", { panel_id: p.id, panel_title: p.title });
     if (p.app) {
-      posthog.capture("game_launched", { game: p.app, game_title: p.title });
+      capture("game_launched", { game: p.app, game_title: p.title });
     }
   };
 

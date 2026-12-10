@@ -28,11 +28,26 @@ export type Image = {
 
 const imageRepository = new AWSImageRepository();
 
-const getExifData = (exif: any, keys: string[]): string[] => {
-  return keys.map((key) => exif?.[key]?.description ?? "N/A");
+const getExifData = (exif: object, keys: string[]): string[] => {
+  const tags = exif as Record<string, { description?: string } | undefined>;
+  return keys.map((key) => tags[key]?.description ?? "N/A");
 };
 
-export const getImages = async (): Promise<Image[]> => {
+let cached: Promise<Image[]> | null = null;
+
+/** Every photo, with EXIF and dominant colour. Downloads and decodes the whole
+ *  bucket, so it's memoised per process: /gallery and /list share one pass
+ *  when they build in the same worker, and `next dev` doesn't redo it on every
+ *  request (restart dev to pick up new photos). A failure isn't cached. */
+export const getImages = (): Promise<Image[]> => {
+  cached ??= loadImages().catch((error) => {
+    cached = null;
+    throw error;
+  });
+  return cached;
+};
+
+const loadImages = async (): Promise<Image[]> => {
   const files = await imageRepository.getImages();
 
   // sharp (in getDominantColor) decodes a full JPEG per call; cap how many

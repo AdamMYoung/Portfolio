@@ -1,8 +1,17 @@
 {
-  "search.exclude": {
-    "**/.yarn": true,
-    "**/.pnp.*": true
+  "editor.defaultFormatter": "biomejs.biome",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.biome": "explicit",
+    "source.organizeImports.biome": "explicit"
   },
-  "typescript.tsdk": ".yarn/sdks/typescript/lib",
-  "typescript.enablePromptUseWorkspaceTsdk": true
+  "[css]": { "editor.defaultFormatter": "vscode.css-language-features" },
+  "[mdx]": { "editor.defaultFormatter": "unifiedjs.vscode-mdx" },
+  "files.associations": { "*.css": "tailwindcss" },
+  "search.exclude": {
+    "**/.next": true,
+    "**/.turbo": true,
+    "**/.yarn": true,
+    "yarn.lock": true
+  }
 }

@@ -1,8 +1,8 @@
 "use client";
 
 import { Button } from "@portfolio/ui";
-import posthog from "posthog-js";
 import { useSyncExternalStore } from "react";
+import { capture } from "./consent";
 
 /** R2 bucket (or any static host) serving the mp3s. */
 const BASE = process.env.NEXT_PUBLIC_AUDIO_URL ?? "";
@@ -57,7 +57,7 @@ function select(next: number, play: boolean) {
   // stays paused, which is the honest state.
   if (play) void a.play().catch(() => emit());
   else emit();
-  if (play) posthog.capture("track_played", { title: track.title, artist: track.artist });
+  if (play) capture("track_played", { title: track.title, artist: track.artist });
 }
 
 function toggle() {

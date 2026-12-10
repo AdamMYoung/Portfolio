@@ -1,8 +1,9 @@
 # CLAUDE.md
 
 Monorepo: Turborepo + Yarn 4 workspaces. Node 24 (`.nvmrc`). Lint/format via
-Biome 2 (`biome.json`) everywhere, including `apps/photography` — not
-ESLint/Prettier.
+Biome 2 (`biome.json`) everywhere, including `apps/photography` and Markdown —
+not ESLint/Prettier. Yarn's `npmMinimalAgeGate` (1 day) rejects
+just-published versions; pick an older release rather than bypassing it.
 
 ## Layout
 
@@ -27,6 +28,9 @@ ESLint/Prettier.
   namespaces: `crt-*`, `sw-*` (crt), `rd-*` (ui), `pg-*` (games).
 - Keep the initial JS bundle lean: content stays in Server Components; anything
   pulling PixiJS must be behind `dynamic(() => import(...), { ssr: false })`.
+- Analytics: never `import posthog from "posthog-js"` in components. Call
+  `capture()` from the app's `consent.ts`, which lazy-loads PostHog only after
+  consent. PostHog is the only analytics (plus cookieless Vercel Analytics).
 - Every animation must be gated on `:root[data-motion="off"]` **and**
   `@media (prefers-reduced-motion: reduce)`.
 - TS is the native compiler (`typescript@7`), bundler module resolution,

@@ -6,7 +6,6 @@ import { useRouter } from "next/router";
 import "../styles/globals.css";
 
 import { Analytics } from "@vercel/analytics/react";
-import Script from "next/script";
 import { twMerge } from "tailwind-merge";
 
 import { CookieBanner } from "../src/components/consent";
@@ -39,24 +38,6 @@ export default function MyApp({ Component, pageProps }: AppProps) {
         <Component {...pageProps} />
       </main>
       <CookieBanner />
-
-      {process.env.NODE_ENV === "production" && (
-        <>
-          <Script
-            src="https://www.googletagmanager.com/gtag/js?id=G-7PBGQ73SD5"
-            strategy="afterInteractive"
-          />
-          <Script id="google-analytics" strategy="afterInteractive">
-            {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){window.dataLayer.push(arguments);}
-          gtag('js', new Date());
-
-          gtag('config', 'G-7PBGQ73SD5');
-        `}
-          </Script>
-        </>
-      )}
       <Analytics />
     </div>
   );

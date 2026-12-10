@@ -1,7 +1,7 @@
 import { useProgress } from "@react-three/drei";
-import posthog from "posthog-js";
 import { useEffect, useState } from "react";
 import { FiHelpCircle, FiMoon, FiShuffle, FiSun, FiX, FiZap } from "react-icons/fi";
+import { capture } from "../consent/consent";
 
 import { useGallery } from "./state";
 
@@ -59,7 +59,7 @@ export const GalleryHud = () => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "?" && !useGallery.getState().helpOpen) {
         setHelpOpen(true);
-        posthog.capture("gallery_help_opened", { source: "keyboard" });
+        capture("gallery_help_opened", { source: "keyboard" });
       }
       if (e.key === "Escape") setHelpOpen(false);
     };
@@ -96,7 +96,7 @@ export const GalleryHud = () => {
             disabled={!ready}
             onClick={() => {
               setEntering(true);
-              posthog.capture("gallery_entered");
+              capture("gallery_entered");
               window.setTimeout(finishIntro, 700);
             }}
             className="mt-8 rounded-full border border-white/25 px-6 py-2 text-sm tracking-wide transition-colors enabled:hover:bg-white/10 disabled:opacity-40"
@@ -113,7 +113,7 @@ export const GalleryHud = () => {
           onClick={() => {
             const nextTimeOfDay = timeOfDay === "day" ? "evening" : "day";
             setTimeOfDay(nextTimeOfDay);
-            posthog.capture("gallery_time_of_day_changed", { time_of_day: nextTimeOfDay });
+            capture("gallery_time_of_day_changed", { time_of_day: nextTimeOfDay });
           }}
         >
           {timeOfDay === "day" ? <FiMoon size={16} /> : <FiSun size={16} />}
@@ -124,7 +124,7 @@ export const GalleryHud = () => {
           onClick={() => {
             const nextQuality = quality === "high" ? "lite" : "high";
             setQuality(nextQuality);
-            posthog.capture("gallery_quality_changed", { quality: nextQuality });
+            capture("gallery_quality_changed", { quality: nextQuality });
           }}
         >
           <FiZap size={16} />
@@ -133,7 +133,7 @@ export const GalleryHud = () => {
           label="Rebuild the gallery"
           onClick={() => {
             reshuffle();
-            posthog.capture("gallery_reshuffled");
+            capture("gallery_reshuffled");
           }}
         >
           <FiShuffle size={16} />
@@ -144,7 +144,7 @@ export const GalleryHud = () => {
           onClick={() => {
             const nextHelpOpen = !helpOpen;
             setHelpOpen(nextHelpOpen);
-            if (nextHelpOpen) posthog.capture("gallery_help_opened");
+            if (nextHelpOpen) capture("gallery_help_opened");
           }}
         >
           <FiHelpCircle size={16} />

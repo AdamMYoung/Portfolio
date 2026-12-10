@@ -9,6 +9,7 @@ module.exports = {
   // mount/unmount/remount cycle. Off site-wide since this is the only page
   // using a WebGL canvas.
   reactStrictMode: false,
+  poweredByHeader: false,
   staticPageGenerationTimeout: 1000,
   pageExtensions: ["ts", "tsx", "js", "jsx", "md", "mdx"],
   images: {
@@ -17,6 +18,9 @@ module.exports = {
     // full-res view (q=80) and blur-up thumb (q=30), and the OG card (q=72)
     // all need to be allowed here.
     qualities: [30, 50, 72, 75, 78, 80, 90],
+    // A photo's URL never changes content, so keep optimised variants for a
+    // month (default is 4h): fewer re-optimisations, more edge cache hits.
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       {
         protocol: "https",

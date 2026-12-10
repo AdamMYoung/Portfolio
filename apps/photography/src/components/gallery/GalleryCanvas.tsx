@@ -1,5 +1,4 @@
 import { Canvas, useThree } from "@react-three/fiber";
-import posthog from "posthog-js";
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import type { Image as ImageT } from "../../utils/file";
@@ -7,6 +6,7 @@ import type { Image as ImageT } from "../../utils/file";
 // barrel also re-exports the S3/sharp/EXIF build-time code, which would then
 // get pulled into this client bundle.
 import { buildGallery } from "../../utils/gallery/buildRooms";
+import { capture } from "../consent/consent";
 import { Atmosphere } from "./Atmosphere";
 import { GalleryHud } from "./GalleryHud";
 import { ImageModal, preloadModalImage } from "./ImageModal";
@@ -92,7 +92,7 @@ export default function GalleryCanvas({ images }: GalleryCanvasProps) {
       const t = useGallery.getState().target;
       if (t) {
         setActiveImage(t.image);
-        posthog.capture("artwork_viewed", { source: "gallery_keyboard" });
+        capture("artwork_viewed", { source: "gallery_keyboard" });
       }
     };
     window.addEventListener("pg:inspect", onInspect);
@@ -149,7 +149,7 @@ export default function GalleryCanvas({ images }: GalleryCanvasProps) {
             type="button"
             onClick={() => {
               setActiveImage(target.image);
-              posthog.capture("artwork_viewed", { source: "gallery_prompt" });
+              capture("artwork_viewed", { source: "gallery_prompt" });
             }}
             className="pointer-events-auto rounded bg-black/80 px-4 py-2 text-sm text-white"
           >
@@ -160,7 +160,7 @@ export default function GalleryCanvas({ images }: GalleryCanvasProps) {
             onClick={() => {
               emitReaction([...target.position]);
               useGallery.getState().addHeart(target.image.path);
-              posthog.capture("artwork_reacted", { source: "gallery_prompt" });
+              capture("artwork_reacted", { source: "gallery_prompt" });
             }}
             className="pointer-events-auto rounded bg-black/80 px-3 py-2 text-sm text-white"
             aria-label="React with a heart"

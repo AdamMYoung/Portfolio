@@ -1,7 +1,7 @@
 import type { GetStaticProps } from "next";
-import posthog from "posthog-js";
 import { useState } from "react";
 import { GridImage } from "../src/components";
+import { capture } from "../src/components/consent/consent";
 import { ImageModal } from "../src/components/gallery/ImageModal";
 import { ImageGrid } from "../src/components/image-grid";
 import { imageGallery, JsonLd, ogImageFor, Seo } from "../src/components/seo";
@@ -46,7 +46,7 @@ export default function List({ images }: ListProps) {
             isPriority={index <= 10}
             onOpen={() => {
               setActive(index);
-              posthog.capture("artwork_viewed", { source: "grid" });
+              capture("artwork_viewed", { source: "grid" });
             }}
           />
         ))}

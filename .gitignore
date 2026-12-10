@@ -1,5 +1,5 @@
-# deps
-node_modules
+# Dependencies
+node_modules/
 .pnp.*
 .yarn/*
 !.yarn/patches
@@ -8,19 +8,28 @@ node_modules
 !.yarn/sdks
 !.yarn/versions
 
-# build
-.next
-out
-dist
-.turbo
+# Build output
+.next/
+out/
+dist/
+.turbo/
 *.tsbuildinfo
 next-env.d.ts
 
-# misc
-.DS_Store
-*.log
+# Environment (commit only the .env.example files)
 .env
-.env.local
-.env.*.local
-.vercel
-coverage
+.env*.local
+
+# Tooling
+.vercel/
+coverage/
+*.log
+*.pem
+
+# Local editor / agent settings
+.claude/settings.local.json
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

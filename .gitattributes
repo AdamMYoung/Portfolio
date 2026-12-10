@@ -1,2 +1,26 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Normalise line endings: LF in the repo and in working copies, on every OS.
+* text=auto eol=lf
+
+# Binary assets: never diff or normalise.
+*.ico    binary
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.webp   binary
+*.avif   binary
+*.woff   binary
+*.woff2  binary
+*.ttf    binary
+*.otf    binary
+*.mp3    binary
+*.ogg    binary
+*.wav    binary
+*.glb    binary
+*.hdr    binary
+*.pdf    binary
+
+# Generated: collapse in diffs and keep out of language stats.
+yarn.lock          linguist-generated=true
+.yarn/releases/**  linguist-generated=true binary
+.yarn/plugins/**   linguist-generated=true binary

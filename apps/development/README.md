@@ -6,13 +6,13 @@ retro desktop inside it.
 
 ## What's on it
 
-| Route | Panel |
-| --- | --- |
-| `/` | About |
-| `/careers` | Careers |
-| `/projects` | Projects (TrailWise, ByHand, the photography site, Blurdle) |
-| `/contact` | Contact |
-| `/snake`, `/invaders`, `/matrix`, `/hacker` | Easter eggs |
+| Route                                       | Panel                                                       |
+| ------------------------------------------- | ----------------------------------------------------------- |
+| `/`                                         | About                                                       |
+| `/careers`                                  | Careers                                                     |
+| `/projects`                                 | Projects (TrailWise, ByHand, the photography site, Blurdle) |
+| `/contact`                                  | Contact                                                     |
+| `/snake`, `/invaders`, `/matrix`, `/hacker` | Easter eggs                                                 |
 
 Every panel has its own statically generated URL and opens as a window on the
 desktop. Opening a window updates the URL and title shallowly, without a
@@ -41,9 +41,29 @@ JSON-LD all read.
   rings. Windows are labelled dialogs, and modals trap focus. The canvas games
   report their state through `aria-live`, and there's an on-screen d-pad for
   touch.
-- **Analytics are consent-gated.** PostHog starts opted out with in-memory
-  persistence, and the cookie banner turns it on. Requests are proxied through
-  `/ingest` (see `next.config.mjs`). Vercel Analytics is cookieless.
+- **Analytics are consent-gated.** `posthog-js` isn't in the bundle at all:
+  `app/consent.ts` dynamic-imports it only once the visitor accepts, so anyone
+  who hasn't answered or said no never downloads it. Events go through
+  `capture()` in the same file, which is a no-op without consent. Requests are
+  proxied through `/ingest` (see `next.config.mjs`). Vercel Analytics is
+  cookieless.
+
+## Performance
+
+Every route is prerendered (`○`/`●` in the build output), so pages are served
+from Vercel's CDN with no function invocation. On top of that,
+`next.config.mjs` turns on:
+
+- **React Compiler** (`reactCompiler`), which auto-memoises the client
+  components. It needs `babel-plugin-react-compiler` as a dev dependency.
+- **Inlined CSS** (`experimental.inlineCss`). The one stylesheet goes into the
+  HTML, so first paint doesn't wait on a second request.
+- **`optimizePackageImports`** for the `@portfolio/*` barrels, plus
+  `removeConsole` and `poweredByHeader: false`.
+
+Turbopack's filesystem cache is on by default for dev and build in Next 16.5,
+and Vercel keeps `.next/cache` between deploys. Run `yarn analyze` to inspect
+the bundles.
 
 ## Running it
 
@@ -55,10 +75,11 @@ yarn analyze    # build with the bundle analyzer
 
 ## Environment variables
 
-Copy `.env.example` to `.env.local`. Both variables are optional locally.
-Without them, analytics are simply off.
+Copy `.env.example` to `.env.local`. Both variables are optional. Without a
+token, analytics are simply off, and the `/ingest` rewrite falls back to the
+EU host, so the build doesn't need either.
 
-| Variable | Used by | Notes |
-| --- | --- | --- |
-| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` | Browser + server | PostHog project token. It's a public, browser-exposed key by design. |
-| `NEXT_PUBLIC_POSTHOG_HOST` | Browser + `/ingest` rewrite | PostHog ingestion host, e.g. `https://eu.i.posthog.com`. |
+| Variable                            | Used by                     | Notes                                                                |
+| ----------------------------------- | --------------------------- | -------------------------------------------------------------------- |
+| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` | Browser                     | PostHog project token. It's a public, browser-exposed key by design. |
+| `NEXT_PUBLIC_POSTHOG_HOST`          | Browser + `/ingest` rewrite | PostHog ingestion host, e.g. `https://eu.i.posthog.com`.             |

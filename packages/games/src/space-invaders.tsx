@@ -29,8 +29,8 @@ async function createInvaders(app: Application, announce: (m: string) => void) {
   const g = new Graphics();
   app.stage.addChild(g);
 
-  const W = () => app.screen.width;
-  const H = () => app.screen.height;
+  const sw = () => app.screen.width;
+  const sh = () => app.screen.height;
 
   let player: Box;
   let invaders: Box[] = [];
@@ -45,10 +45,10 @@ async function createInvaders(app: Application, announce: (m: string) => void) {
   let won = false;
 
   const reset = () => {
-    const uw = W() / 14;
-    player = { x: W() / 2 - uw / 2, y: H() - uw * 1.4, w: uw, h: uw * 0.7 };
+    const uw = sw() / 14;
+    player = { x: sw() / 2 - uw / 2, y: sh() - uw * 1.4, w: uw, h: uw * 0.7 };
     invaders = [];
-    const gap = W() / (COLS + 2);
+    const gap = sw() / (COLS + 2);
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         invaders.push({
@@ -91,7 +91,7 @@ async function createInvaders(app: Application, announce: (m: string) => void) {
     }
 
     // player
-    player.x = Math.max(0, Math.min(W() - player.w, player.x + input.x * 260 * dt));
+    player.x = Math.max(0, Math.min(sw() - player.w, player.x + input.x * 260 * dt));
     fireCooldown -= dt;
     if (input.fire && fireCooldown <= 0) {
       pBullets.push({ x: player.x + player.w / 2 - 2, y: player.y - 8, w: 4, h: 10 });
@@ -102,14 +102,14 @@ async function createInvaders(app: Application, announce: (m: string) => void) {
     for (const b of pBullets) b.y -= 420 * dt;
     for (const b of eBullets) b.y += 240 * dt;
     pBullets = pBullets.filter((b) => b.y > -20);
-    eBullets = eBullets.filter((b) => b.y < H() + 20);
+    eBullets = eBullets.filter((b) => b.y < sh() + 20);
 
     // march
     const live = invaders.filter((i) => i.alive);
     let flip = false;
     for (const inv of live) {
       inv.x += marchDir * marchSpeed * dt;
-      if (inv.x < 0 || inv.x + inv.w > W()) flip = true;
+      if (inv.x < 0 || inv.x + inv.w > sw()) flip = true;
     }
     if (flip) {
       marchDir *= -1;

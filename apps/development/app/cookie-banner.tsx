@@ -49,6 +49,8 @@ export function CookieBanner() {
   // Publish the strip of viewport the (fixed) banner covers so the CRT stage
   // can lay itself out above it — otherwise it sits on top of the taskbar.
   // Re-measured on resize: the copy rewraps, so the height isn't constant.
+  // `shown` is the trigger: the banner element only exists while it's true.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-run when the banner mounts/unmounts
   useEffect(() => {
     const el = ref.current;
     if (!el) return;

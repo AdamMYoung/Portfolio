@@ -1,28 +1,19 @@
 import { ImageResponse } from "next/og";
+import { IconMark } from "./icon-mark";
 
-export const size = { width: 48, height: 48 };
-export const contentType = "image/png";
+// Tab favicon plus the larger sizes browsers use for bookmarks, shortcuts and
+// installed-app icons. Rounded with transparent corners: see icon-mark.tsx.
+const SIZES = [48, 192, 512] as const;
 
-// "AY" monogram on the site's dark ground — a real PNG favicon alongside the
-// legacy /favicon.ico.
-export default function Icon() {
-  return new ImageResponse(
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "#05010f",
-        color: "#9d8bff",
-        fontSize: 30,
-        fontWeight: 700,
-        fontFamily: "monospace",
-      }}
-    >
-      AY
-    </div>,
-    size
-  );
+export function generateImageMetadata() {
+  return SIZES.map((s) => ({
+    id: String(s),
+    size: { width: s, height: s },
+    contentType: "image/png",
+  }));
+}
+
+export default async function Icon({ id }: { id: Promise<string | number> }) {
+  const size = Number(await id) || 48;
+  return new ImageResponse(<IconMark size={size} shape="rounded" />, { width: size, height: size });
 }

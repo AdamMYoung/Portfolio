@@ -6,13 +6,13 @@ retro desktop inside it.
 
 ## What's on it
 
-| Route                                       | Panel                                                       |
-| ------------------------------------------- | ----------------------------------------------------------- |
-| `/`                                         | About                                                       |
-| `/careers`                                  | Careers                                                     |
-| `/projects`                                 | Projects (TrailWise, ByHand, the photography site, Blurdle) |
-| `/contact`                                  | Contact                                                     |
-| `/snake`, `/invaders`, `/matrix`, `/hacker` | Easter eggs                                                 |
+| Route                                       | Panel                                                                  |
+| ------------------------------------------- | ---------------------------------------------------------------------- |
+| `/`                                         | About                                                                  |
+| `/careers`                                  | Careers                                                                |
+| `/projects`                                 | Projects (TrailWise, ByHand, Chronicle, the photography site, Blurdle) |
+| `/contact`                                  | Contact                                                                |
+| `/snake`, `/invaders`, `/matrix`, `/hacker` | Easter eggs                                                            |
 
 Every panel has its own statically generated URL and opens as a window on the
 desktop. Opening a window updates the URL and title shallowly, without a

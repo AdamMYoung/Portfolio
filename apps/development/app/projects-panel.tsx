@@ -1,5 +1,6 @@
 import Blurdle, { meta as blurdle } from "@/content/projects/blurdle.mdx";
 import ByHand, { meta as byhand } from "@/content/projects/byhand.mdx";
+import Chronicle, { meta as chronicle } from "@/content/projects/chronicle.mdx";
 import Photography, { meta as photography } from "@/content/projects/photography.mdx";
 import TrailWise, { meta as trailwise } from "@/content/projects/trailwise.mdx";
 import { ProjectLink } from "./project-link";
@@ -8,6 +9,7 @@ import { ProjectLink } from "./project-link";
 export const PROJECTS = [
   { slug: "trailwise", Body: TrailWise, meta: trailwise },
   { slug: "byhand", Body: ByHand, meta: byhand },
+  { slug: "chronicle", Body: Chronicle, meta: chronicle },
   { slug: "photography", Body: Photography, meta: photography },
   { slug: "blurdle", Body: Blurdle, meta: blurdle },
 ];

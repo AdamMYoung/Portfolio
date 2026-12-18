@@ -1,26 +1,10 @@
 import { ImageResponse } from "next/og";
+import { IconMark } from "./icon-mark";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
+// Full bleed: iOS rounds the corners itself and fills transparency with black.
 export default function AppleIcon() {
-  return new ImageResponse(
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "#05010f",
-        color: "#9d8bff",
-        fontSize: 104,
-        fontWeight: 700,
-        fontFamily: "monospace",
-      }}
-    >
-      AY
-    </div>,
-    size
-  );
+  return new ImageResponse(<IconMark size={180} shape="fullBleed" scale={0.58} />, size);
 }

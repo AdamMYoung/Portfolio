@@ -112,6 +112,15 @@
   cursor: var(--crt-cursor-hand, pointer);
   text-align: center;
 }
+/* Icons that are links: undo the CRT prose link styling. */
+.rd-desktop a.rd-icon {
+  color: var(--color-phosphor);
+  text-decoration: none;
+  text-shadow: none;
+}
+.rd-desktop a.rd-icon:hover {
+  background: rgba(var(--glow-rgb), 0.08);
+}
 .rd-icon:hover {
   border-color: rgba(var(--glow-rgb), 0.5);
   background: rgba(var(--glow-rgb), 0.08);
@@ -130,6 +139,28 @@
   letter-spacing: 0.03em;
   background: rgba(5, 1, 15, 0.55);
   padding: 0 4px;
+}
+
+/* Phones: tighter icons, so two portfolio columns and the diversions column
+   sit side by side without overlapping, down to 320px. */
+@media (max-width: 640px) {
+  .rd-desktop__icons {
+    column-gap: var(--space-1);
+  }
+  .rd-desktop__icons--right {
+    right: var(--space-1);
+    padding-right: 0;
+  }
+  .rd-desktop__icons--right::before {
+    letter-spacing: 0;
+  }
+  .rd-icon {
+    width: 78px;
+    padding-inline: 2px;
+  }
+  .rd-desktop__icons--right .rd-icon {
+    margin-left: auto;
+  }
 }
 
 /* ---- Windows ----------------------------------------------------- */

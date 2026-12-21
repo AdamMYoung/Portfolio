@@ -177,6 +177,10 @@ export function DesktopPage({ defaultOpen }: { defaultOpen: string }) {
           <Careers />
           <hr />
           <Contact />
+          <hr />
+          <p>
+            <a href="/blog">Read the blog</a>
+          </p>
         </div>
       </noscript>
     </main>

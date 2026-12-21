@@ -113,11 +113,14 @@ function IconColumn({
   label,
   className,
   onOpen,
+  children,
 }: {
   panels: Panel[];
   label: string;
   className?: string;
   onOpen: (p: Panel) => void;
+  /** Extra icons after the panels' (e.g. links to other pages). */
+  children?: ReactNode;
 }) {
   return (
     <ul className={`rd-desktop__icons${className ? ` ${className}` : ""}`} aria-label={label}>
@@ -126,6 +129,7 @@ function IconColumn({
           <DesktopIcon icon={p.icon} label={p.title} onOpen={() => onOpen(p)} />
         </li>
       ))}
+      {children}
     </ul>
   );
 }
@@ -265,7 +269,12 @@ function DesktopInner({
     <DesktopContext value={api}>
       <div className="rd-desktop">
         <div className="rd-desktop__surface" id="screen-content" tabIndex={-1}>
-          <IconColumn panels={left} label="Portfolio" onOpen={openPanel} />
+          <IconColumn panels={left} label="Portfolio" onOpen={openPanel}>
+            {/* The blog is its own set of pages, not a window. */}
+            <li>
+              <DesktopIcon icon="📰" label="Blog" href="/blog" />
+            </li>
+          </IconColumn>
           <IconColumn
             panels={right}
             label="Diversions"

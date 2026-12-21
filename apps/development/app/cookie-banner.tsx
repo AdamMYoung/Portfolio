@@ -13,6 +13,9 @@ export function CookieSettingsButton() {
       className="crt-motion-toggle"
       onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
     >
+      <span className="crt-motion-toggle__glyph crt-motion-toggle__glyph--phone" aria-hidden="true">
+        🍪
+      </span>
       <span className="crt-motion-toggle__label">Cookies</span>
     </button>
   );

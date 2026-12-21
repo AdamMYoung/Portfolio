@@ -15,9 +15,14 @@ export function FullscreenToggle({ fullscreen, onToggle, className }: Props) {
       onClick={onToggle}
       className={`crt-motion-toggle${className ? ` ${className}` : ""}`}
     >
+      <span className="crt-motion-toggle__glyph" aria-hidden="true">
+        {fullscreen ? "⤡" : "⤢"}
+      </span>
+      {/* `__more` is visually hidden on phones, never removed: the accessible
+          name stays the full phrase. */}
       <span className="crt-motion-toggle__label">
-        <span aria-hidden="true">{fullscreen ? "⤡ " : "⤢ "}</span>
-        {fullscreen ? "Exit full screen" : "Full screen"}
+        {fullscreen ? "Exit" : "Full"}
+        <span className="crt-motion-toggle__more">{fullscreen ? " full screen" : " screen"}</span>
       </span>
     </button>
   );

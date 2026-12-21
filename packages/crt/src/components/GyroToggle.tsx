@@ -25,7 +25,15 @@ export function GyroToggle({ className }: Props) {
           <span className="crt-motion-toggle__thumb" />
         </span>
         <span className="crt-motion-toggle__label">
-          {permission === "denied" ? "Tilt blocked — retry" : "Enable tilt"}
+          {permission === "denied" ? (
+            <>
+              <span className="crt-motion-toggle__more">Tilt blocked — </span>retry
+            </>
+          ) : (
+            <>
+              <span className="crt-motion-toggle__more">Enable </span>tilt
+            </>
+          )}
         </span>
       </button>
     );
@@ -43,7 +51,9 @@ export function GyroToggle({ className }: Props) {
       <span className="crt-motion-toggle__track" aria-hidden="true">
         <span className="crt-motion-toggle__thumb" />
       </span>
-      <span className="crt-motion-toggle__label">{active ? "Tilt: on" : "Tilt: off"}</span>
+      <span className="crt-motion-toggle__label">
+        Tilt<span className="crt-motion-toggle__more">{active ? ": on" : ": off"}</span>
+      </span>
     </button>
   );
 }

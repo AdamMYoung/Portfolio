@@ -823,6 +823,7 @@
   background: rgba(5, 1, 15, 0.82);
   border: 1px solid rgba(var(--glow-rgb), 0.4);
   border-radius: var(--radius-sm);
+  white-space: nowrap;
   cursor: var(--crt-cursor-hand, pointer);
 }
 .crt-motion-toggle:hover {
@@ -856,6 +857,45 @@
 }
 .crt-motion-toggle[data-on="true"] .crt-motion-toggle__thumb {
   transform: translateX(14px);
+}
+/* A glyph that only earns its place in the stacked phone layout below. */
+.crt-motion-toggle__glyph--phone {
+  display: none;
+}
+
+/* Phones: one row of equal, thumb-sized buttons, icon over a one-word label. */
+@media (max-width: 640px) {
+  .crt-stage {
+    --crt-bar-h: 3.5rem;
+  }
+  .crt-stage__controls {
+    justify-content: center;
+    gap: 6px;
+  }
+  .crt-motion-toggle {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 7rem;
+    height: 44px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 2px;
+    letter-spacing: 0.06em;
+  }
+  .crt-motion-toggle__glyph {
+    display: block;
+    height: 12px;
+    font-size: 1rem;
+    line-height: 12px;
+  }
+  .crt-motion-toggle__more {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 /* ------------------------------------------------------------------ *

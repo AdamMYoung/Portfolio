@@ -22,7 +22,9 @@ export function MotionToggle({ className }: Props) {
       <span className="crt-motion-toggle__track" aria-hidden="true">
         <span className="crt-motion-toggle__thumb" />
       </span>
-      <span className="crt-motion-toggle__label">{reduced ? "Motion: off" : "Motion: on"}</span>
+      <span className="crt-motion-toggle__label">
+        Motion<span className="crt-motion-toggle__more">{reduced ? ": off" : ": on"}</span>
+      </span>
     </button>
   );
 }

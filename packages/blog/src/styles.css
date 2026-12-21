@@ -59,6 +59,25 @@
   text-shadow: 0 0 8px var(--sw-cyan-400);
   margin-right: auto;
 }
+/* Phones: thumb-sized links; the padding replaces the gap between them. */
+@media (max-width: 640px) {
+  .blog-nav {
+    gap: 0;
+    padding-block: var(--space-1);
+  }
+  .blog-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: var(--space-2);
+    justify-content: center;
+    letter-spacing: 0.08em;
+  }
+  .blog-nav .blog-nav__brand {
+    padding-left: 0;
+  }
+}
 .blog-main {
   padding-block: var(--space-8) var(--space-12);
 }

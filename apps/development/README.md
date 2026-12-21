@@ -23,8 +23,8 @@ JSON-LD all read.
 ## Desktop features
 
 - **Full screen** (the default; toggled by stage controls, start menu, or `fullscreen` in the terminal): the monitor
-  grows to fill the viewport, the top control strip fades to the frame colour, and the browser's
-  real full screen is requested where supported. Escape leaves. State lives in
+  grows to fill the viewport, and the top control strip fades to the frame colour. It only fills the
+  page; the browser's own full-screen mode is never used. Escape leaves. State lives in
   `useFullscreen` / `CrtStage` (`packages/crt`); the transition is gated on
   `:root[data-motion="off"]` and `prefers-reduced-motion`.
 - **Start menu** (`StartMenu` in `packages/ui`, items built in `app/desktop.tsx`): Portfolio,

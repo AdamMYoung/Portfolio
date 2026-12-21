@@ -6,7 +6,9 @@ import { IBM_Plex_Mono, VT323 } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { CookieBanner } from "./cookie-banner";
+import { Desktop } from "./desktop";
 import { JsonLd } from "./json-ld";
+import { PANELS } from "./panels";
 import { DESCRIPTION, SITE_NAME, SITE_URL } from "./site";
 
 const plexMono = IBM_Plex_Mono({
@@ -91,7 +93,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#screen-content" className="skip-link">
           Skip to portfolio content
         </a>
-        {children}
+        <Desktop panels={PANELS}>{children}</Desktop>
         <CookieBanner />
         <Analytics />
       </body>

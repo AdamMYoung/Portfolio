@@ -43,5 +43,5 @@ export default async function Page({ params }: Props) {
   const { slug } = await params;
   const route = ROUTES.find((r) => r.path === `/${slug}`);
   if (!route) notFound();
-  return <DesktopPage defaultOpen={route.id} />;
+  return <DesktopPage />;
 }

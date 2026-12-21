@@ -37,9 +37,6 @@ export default async function TagPage({ params }: Props) {
 
   return (
     <>
-      <nav className="blog-crumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link> / <Link href="/blog">Blog</Link>
-      </nav>
       <h1 className="blog-heading">#{tag}</h1>
       <p className="blog-intro">
         {posts.length} {posts.length === 1 ? "post" : "posts"}

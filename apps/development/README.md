@@ -28,7 +28,7 @@ JSON-LD all read.
   `useFullscreen` / `CrtStage` (`packages/crt`); the transition is gated on
   `:root[data-motion="off"]` and `prefers-reduced-motion`.
 - **Start menu** (`StartMenu` in `packages/ui`, items built in `app/desktop.tsx`): Portfolio,
-  Programs, Diversions, Blog, colour theme, full screen, shut down. Keyboard: arrows, Right/Left
+  Programs, Diversions, colour theme, full screen, shut down. Keyboard: arrows, Right/Left
   for submenus, Escape.
 - **Programs** (`app/programs/*`, each its own lazy chunk): Terminal, Text Editor, Paint,
   Calculator, Oracle (fortune/8-ball/dice), Display (themes). Registered in `app/panels.tsx`;
@@ -63,7 +63,8 @@ is a draft sample using every feature. To see drafts in a production build, set
 `BLOG_INCLUDE_DRAFTS=1` (run `yarn workspace development build` directly; Turbo strips unknown env).
 
 Routes: `/blog`, `/blog/<slug>`, `/blog/tags/<tag>`, `/blog/feed.xml` (RSS, full content).
-All are statically generated. SEO: per-post title/description/canonical, Open Graph `article` +
+All are statically generated, and all show inside the desktop's Blog window: the desktop lives in
+the root layout, so moving between posts never reloads it or closes other windows. SEO: per-post title/description/canonical, Open Graph `article` +
 Twitter cards with a generated image (`[slug]/opengraph-image.tsx`), `BlogPosting` and
 `BreadcrumbList` JSON-LD (`Blog` on the index), sitemap entries with `lastmod`, RSS autodiscovery,
 `noindex` for drafts and for an empty blog.

@@ -272,6 +272,14 @@ body {
   color: var(--color-phosphor);
 }
 
+/* The blog fills its window; the window body does the scrolling. */
+.blog-window {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .term {
   display: flex;
   flex-direction: column;

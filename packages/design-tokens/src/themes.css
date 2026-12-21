@@ -21,6 +21,7 @@
   --sw-sun-top: #ffb000;
   --sw-sun-mid: #ff7a1a;
   --sw-sun-low: #ffd166;
+  --window-link: #8a3c00;
   --color-screen: #140b00;
   --color-phosphor-dim: #b98a3a;
   --glow-rgb: 255, 176, 0;
@@ -44,6 +45,7 @@
   --sw-sun-top: #a6ff2e;
   --sw-sun-mid: #33ff66;
   --sw-sun-low: #c9ffd8;
+  --window-link: #0a5c28;
   --color-screen: #031a0a;
   --color-phosphor-dim: #3fae63;
   --glow-rgb: 51, 255, 102;
@@ -67,6 +69,7 @@
   --sw-sun-top: #aea2ff;
   --sw-sun-mid: #7ec8ff;
   --sw-sun-low: #e3f4ff;
+  --window-link: #4a2fc2;
   --color-screen: #07152a;
   --color-phosphor-dim: #7aa6cf;
   --glow-rgb: 74, 168, 255;
@@ -90,6 +93,7 @@
   --sw-sun-top: #ffffff;
   --sw-sun-mid: #c8c8c8;
   --sw-sun-low: #8a8a8a;
+  --window-link: #16161f;
   --color-screen: #0a0a0a;
   --color-phosphor-dim: #8a8a8a;
   --glow-rgb: 200, 200, 200;
@@ -115,6 +119,7 @@
   --sw-sun-top: #ffe600;
   --sw-sun-mid: #ff1a1a;
   --sw-sun-low: #ffff9a;
+  --window-link: #a30000;
   --color-screen: #2a0000;
   --color-phosphor-dim: #e0b000;
   --glow-rgb: 255, 230, 0;

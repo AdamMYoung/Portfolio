@@ -1,10 +1,10 @@
 import About, { meta as about } from "@/content/about.mdx";
 import Careers, { meta as careers } from "@/content/careers.mdx";
 import Contact, { meta as contact } from "@/content/contact.mdx";
-import { Desktop, type Panel } from "./desktop";
+import type { Panel } from "./desktop";
 import { Jukebox } from "./jukebox";
 import { ProjectsPanel } from "./projects-panel";
-import { JUKEBOX_ENABLED } from "./routes";
+import { BLOG_ID, JUKEBOX_ENABLED } from "./routes";
 
 const ALL: Panel[] = [
   {
@@ -38,6 +38,16 @@ const ALL: Panel[] = [
     node: <Contact />,
     width: 480,
     height: 420,
+  },
+  {
+    // The body is whichever blog page is current: see Desktop.
+    id: BLOG_ID,
+    title: "Blog",
+    icon: "📰",
+    bare: true,
+    aliases: ["posts"],
+    width: 720,
+    height: 560,
   },
   {
     id: "terminal",
@@ -155,17 +165,16 @@ const ALL: Panel[] = [
   },
 ];
 
-const panels = ALL.filter((p) => p.id !== "jukebox" || JUKEBOX_ENABLED);
+export const PANELS = ALL.filter((p) => p.id !== "jukebox" || JUKEBOX_ENABLED);
 
-/** Every route renders the same desktop; only which window starts open (and so
- *  which content is in the server-rendered HTML) differs. */
-export function DesktopPage({ defaultOpen }: { defaultOpen: string }) {
+/** What a desktop page itself renders; the desktop is in the root layout, which
+ *  opens the window the URL names (and so puts it in the server-rendered HTML). */
+export function DesktopPage() {
   return (
-    <main>
+    <>
       <h1 className="sr-only">
         Adam Young — software engineer. Interactive CRT desktop portfolio.
       </h1>
-      <Desktop panels={panels} defaultOpen={defaultOpen} />
 
       {/* No-JS / crawler fallback: the same content as plain flow. */}
       <noscript>
@@ -183,6 +192,6 @@ export function DesktopPage({ defaultOpen }: { defaultOpen: string }) {
           </p>
         </div>
       </noscript>
-    </main>
+    </>
   );
 }

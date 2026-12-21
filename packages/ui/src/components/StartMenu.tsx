@@ -69,6 +69,28 @@ export function StartMenu({ items, label = "Start", className }: Props) {
     return () => document.removeEventListener("pointerdown", onDown);
   }, [open, close]);
 
+  // Keep an opened submenu on screen. Where submenus unfold in place, the one just opened can land below the
+  // fold of the scrolling menu: bring it into view. The menu is scrolled by
+  // hand because scrollIntoView would also move the monitor's own scrollers.
+  useEffect(() => {
+    const menu = path.length ? rootRef.current?.querySelector<HTMLElement>(".rd-menu") : null;
+    const sub = [...(menu?.querySelectorAll<HTMLElement>(".rd-menu--sub") ?? [])].at(-1);
+    const row = sub?.parentElement;
+    if (!menu || !sub || !row) return;
+    if (getComputedStyle(sub).position === "absolute") {
+      // A flyout: slide it up if it would hang below the menu (and so the screen).
+      const over = sub.getBoundingClientRect().bottom - menu.getBoundingClientRect().bottom;
+      if (over > 0) sub.style.marginTop = `${-over}px`;
+      return;
+    }
+    if (menu.scrollHeight <= menu.clientHeight) return;
+    const below = sub.getBoundingClientRect().bottom - menu.getBoundingClientRect().bottom;
+    const above = row.getBoundingClientRect().top - menu.getBoundingClientRect().top;
+    // Never so far that the row that was tapped scrolls off the top.
+    if (below > 0) menu.scrollTop += Math.min(below + 4, above);
+    else if (above < 0) menu.scrollTop += above;
+  }, [path]);
+
   const onKeyDown = (e: ReactKeyboardEvent) => {
     const menu = (e.target as HTMLElement).closest<HTMLElement>('[role="menu"]');
     const current = (e.target as HTMLElement).closest<HTMLElement>('[role^="menuitem"]');

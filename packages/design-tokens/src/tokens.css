@@ -73,7 +73,7 @@
   --color-accent: var(--sw-magenta-500);
   --color-accent-2: var(--sw-cyan-400);
   --color-accent-3: var(--sw-amber-400);
-  --color-link: var(--sw-cyan-300);
+  --color-link: var(--sw-magenta-400); /* on the dark tube */
   --color-focus: var(--sw-amber-400);
   --color-selection-bg: var(--sw-magenta-500);
   --color-selection-fg: #ffffff;
@@ -81,6 +81,7 @@
   /* ---- Semantic aliases : retro window chrome -------------------- */
   --window-bg: var(--rd-plastic-100);
   --window-fg: #16161f;
+  --window-link: #a3005c; /* on the light plastic; 4.5:1 or better in every theme */
   --window-border: var(--rd-bevel-dark);
   --window-titlebar-active: linear-gradient(90deg, var(--sw-purple-500), var(--sw-magenta-500));
   --window-titlebar-inactive: linear-gradient(90deg, #4a4a5c, #6a6a7c);

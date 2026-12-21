@@ -10,6 +10,8 @@
   display: flex;
   flex-direction: column;
   font-family: var(--font-mono);
+  /* Menus size themselves against the monitor's screen, not the viewport. */
+  container: rd-desktop / size;
 }
 
 /* The desktop is nested inside the CRT prose scope — neutralise inherited
@@ -112,15 +114,6 @@
   cursor: var(--crt-cursor-hand, pointer);
   text-align: center;
 }
-/* Icons that are links: undo the CRT prose link styling. */
-.rd-desktop a.rd-icon {
-  color: var(--color-phosphor);
-  text-decoration: none;
-  text-shadow: none;
-}
-.rd-desktop a.rd-icon:hover {
-  background: rgba(var(--glow-rgb), 0.08);
-}
 .rd-icon:hover {
   border-color: rgba(var(--glow-rgb), 0.5);
   background: rgba(var(--glow-rgb), 0.08);
@@ -177,6 +170,8 @@
   max-height: 100%;
   background: var(--window-bg);
   color: var(--window-fg);
+  /* The phosphor glow is for the dark tube; on light plastic it's a smudge. */
+  text-shadow: none;
   border: 2px solid var(--window-border);
   box-shadow: var(--window-shadow);
   animation: rd-window-in var(--dur-med) var(--ease-crt);
@@ -340,6 +335,7 @@
 .rd-window__body :is(h1, h2, h3) {
   font-family: var(--font-mono);
   color: var(--sw-purple-500);
+  text-shadow: none;
   margin-block: var(--space-3) var(--space-2);
   line-height: 1.2;
 }
@@ -357,8 +353,14 @@
   padding-bottom: 2px;
 }
 .rd-window__body a {
-  color: var(--sw-purple-500);
+  color: var(--window-link);
   text-underline-offset: 2px;
+}
+/* Outranks the CRT prose hover (white on a glow), which vanishes on plastic. */
+.rd-desktop .rd-window__body a:hover {
+  color: var(--window-fg);
+  background: transparent;
+  text-decoration-thickness: 2px;
 }
 
 /* Touch: the 18x16px window controls are a fine mouse target but a fussy
@@ -485,6 +487,19 @@
   animation: none;
 }
 
+/* Phones: a thumb-sized bar, and the brand gives its room to the windows. */
+@media (hover: none), (pointer: coarse) {
+  .rd-start__btn,
+  .rd-taskbar__item {
+    min-height: 36px;
+  }
+}
+@media (max-width: 640px) {
+  .rd-taskbar__brand {
+    display: none;
+  }
+}
+
 /* ---- Start menu ------------------------------------------------ */
 .rd-start {
   position: relative;
@@ -515,7 +530,8 @@
   left: 0;
   z-index: 900;
   min-width: 13rem;
-  max-height: 70vh;
+  /* The screen, less the taskbar and a little air. */
+  max-height: calc(100cqh - 3.5rem);
   margin: 0;
   padding: 3px;
   list-style: none;
@@ -535,7 +551,7 @@
   position: relative;
   list-style: none;
 }
-.rd-menu__sep {
+.rd-desktop .rd-menu__sep {
   height: 0;
   margin: 3px 2px;
   border: 0;
@@ -578,19 +594,35 @@
 .rd-menu__arrow {
   padding-left: var(--space-2);
 }
-@media (max-width: 640px), (hover: none) {
-  /* No room for flyouts: unfold submenus in place. */
+/* No room for flyouts: unfold submenus in place and scroll the menu inside the
+   monitor. StartMenu's own logic doesn't change, only where a submenu lands. */
+@container rd-desktop (max-width: 560px) or (max-height: 420px) {
   .rd-desktop .rd-menu {
-    max-width: calc(100vw - 2rem);
+    max-width: calc(100cqw - 12px);
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .rd-desktop .rd-menu--sub {
     position: static;
     min-width: 0;
     max-height: none;
     margin: 0 0 0 var(--space-4);
+    overflow: visible;
     box-shadow: none;
     border-width: 0 0 0 2px;
     border-color: var(--rd-bevel-light);
+  }
+  .rd-menu__item[aria-expanded="true"] .rd-menu__arrow {
+    rotate: 90deg;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .rd-desktop .rd-menu {
+    min-width: 15rem;
+    font-size: var(--text-sm);
+  }
+  .rd-menu__item {
+    min-height: 44px;
+    padding-inline: 12px;
   }
 }

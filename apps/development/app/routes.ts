@@ -64,13 +64,21 @@ const ALL: Route[] = [
 
 export const ROUTES = ALL.filter((r) => r.id !== "jukebox" || JUKEBOX_ENABLED);
 
-export const pathOf = (id: string) => ROUTES.find((r) => r.id === id)?.path ?? "/";
+/** The Blog window. Not in ROUTES: its pages are real ones, under app/blog. */
+export const BLOG_ID = "blog";
+export const isBlogPath = (path: string) => path === "/blog" || path.startsWith("/blog/");
+
+export const pathOf = (id: string) =>
+  id === BLOG_ID ? "/blog" : (ROUTES.find((r) => r.id === id)?.path ?? "/");
 export const hasRoute = (id: string) => ROUTES.some((r) => r.id === id);
 export const routeOf = (path: string) => ROUTES.find((r) => r.path === path);
+/** The window a URL belongs to, if any. */
+export const panelAt = (path: string) => (isBlogPath(path) ? BLOG_ID : routeOf(path)?.id);
 
 /** Matches the `title.template` in app/layout.tsx — shallow URL changes don't
  *  re-run `generateMetadata`, so the client sets the document title itself. */
 export const titleOf = (id: string) => {
+  if (id === BLOG_ID) return "Blog — Adam Young";
   const route = ROUTES.find((r) => r.id === id);
   return !route || route.path === "/"
     ? "Adam Young — Software Engineer"

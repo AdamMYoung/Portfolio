@@ -1,7 +1,6 @@
 import { PostArticle } from "@portfolio/blog/article";
 import { renderMarkdown } from "@portfolio/blog/markdown";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PERSON_NAME, SITE_NAME, SITE_URL } from "../../site";
 import { absolute, getPost, getPosts, isoDate, postPath } from "../data";
@@ -84,9 +83,6 @@ export default async function PostPage({ params }: Props) {
           ],
         }}
       />
-      <nav className="blog-crumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link> / <Link href="/blog">Blog</Link>
-      </nav>
       <PostArticle
         meta={post}
         html={html}

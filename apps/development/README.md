@@ -27,6 +27,9 @@ JSON-LD all read.
   page; the browser's own full-screen mode is never used. Escape leaves. State lives in
   `useFullscreen` / `CrtStage` (`packages/crt`); the transition is gated on
   `:root[data-motion="off"]` and `prefers-reduced-motion`.
+- **Window snapping** (`Window` in `packages/ui`): drag a window against the left or right edge to
+  fill that half, or the top to maximise; drag it off to restore it. Keyboard: Shift and an arrow
+  key on the titlebar (Down restores). Not on touch, where windows already fill the screen.
 - **Start menu** (`StartMenu` in `packages/ui`, items built in `app/desktop.tsx`): Portfolio,
   Programs, Diversions, colour theme, full screen, shut down. Keyboard: arrows, Right/Left
   for submenus, Escape.

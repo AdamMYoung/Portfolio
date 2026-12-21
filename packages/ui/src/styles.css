@@ -195,8 +195,23 @@
   box-shadow: none;
   animation: none;
 }
-.rd-window--max .rd-window__titlebar {
-  cursor: var(--crt-cursor-arrow, default);
+/* Docked to one half of the desktop. */
+.rd-window--half {
+  box-shadow: none;
+  animation: none;
+}
+/* Where a dragged window will land if it's dropped now. */
+.rd-snap {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(var(--glow-rgb), 0.16);
+  border: 2px dashed var(--color-accent-2);
+  animation: rd-snap-in var(--dur-fast) var(--ease-crt);
+}
+@keyframes rd-snap-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .rd-window__titlebar {
@@ -479,10 +494,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rd-snap,
   .rd-window {
     animation: none;
   }
 }
+:root[data-motion="off"] .rd-snap,
 :root[data-motion="off"] .rd-window {
   animation: none;
 }

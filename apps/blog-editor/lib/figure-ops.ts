@@ -3,12 +3,15 @@ import {
   type Block,
   type End,
   type Figure,
+  type Group,
+  groupTitle,
+  inside,
   isChart,
   parseFigure,
+  readBlock,
   serializeFigure,
-  WIDTH,
 } from "@portfolio/blog/figure";
-import { freshId } from "./figure-library.ts";
+import { freshId, insert } from "./figure-library.ts";
 
 /** Edits to a figure, as pure functions: the builder is a UI over these. */
 
@@ -107,15 +110,15 @@ export type Guide = { axis: "x" | "y"; at: number };
 
 /** Where a dragged box should settle: lined up with another block's edge or
  *  middle (or the canvas's) when one is close, on the grid otherwise. */
-export function snapMove(box: Box, others: Box[], height: number) {
+export function snapMove(box: Box, others: Box[], size: { width: number; height: number }) {
   const REACH = 6;
   const guides: Guide[] = [];
   const along = (axis: "x" | "y") => {
-    const size = axis === "x" ? "w" : "h";
-    const mine = [0, box[size] / 2, box[size]];
+    const long = axis === "x" ? "w" : "h";
+    const mine = [0, box[long] / 2, box[long]];
     const lines = [
-      (axis === "x" ? WIDTH : height) / 2,
-      ...others.flatMap((o) => [o[axis], o[axis] + o[size] / 2, o[axis] + o[size]]),
+      (axis === "x" ? size.width : size.height) / 2,
+      ...others.flatMap((o) => [o[axis], o[axis] + o[long] / 2, o[axis] + o[long]]),
     ];
     let best: { by: number; at: number } | null = null;
     for (const at of lines)
@@ -132,13 +135,102 @@ export function snapMove(box: Box, others: Box[], height: number) {
   return { x: along("x"), y: along("y"), guides };
 }
 
+/** Is the point on a boundary's outline or its title? Its middle is empty
+ *  space, so that what's behind can be reached. */
+const onGroup = (g: Group, p: Point) => {
+  const t = groupTitle(g);
+  if (p.x >= t.x && p.x <= t.x + t.w && p.y >= t.y && p.y <= t.y + t.h) return true;
+  const edge = 10;
+  const within = (m: number) =>
+    p.x >= g.x - m && p.x <= g.x + g.w + m && p.y >= g.y - m && p.y <= g.y + g.h + m;
+  return within(edge) && !within(-edge);
+};
+
 /** The topmost block under a point. */
 export const hit = (f: Figure, p: Point) =>
   [...f.blocks]
     .reverse()
-    .find(
-      (b) => b.kind !== "arrow" && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h
+    .find((b) =>
+      b.kind === "arrow"
+        ? false
+        : b.kind === "group"
+          ? onGroup(b, p)
+          : p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h
     );
+
+/** These blocks, and everything inside any boundary among them. */
+export function withContents(f: Figure, ids: string[]): string[] {
+  const all = new Set(ids);
+  for (const b of f.blocks)
+    if (b.kind === "group" && ids.includes(b.id)) for (const x of inside(f, b)) all.add(x.id);
+  return f.blocks.filter((b) => all.has(b.id)).map((b) => b.id);
+}
+
+/** Draws a boundary round blocks. */
+export function wrapInGroup(f: Figure, ids: string[]): { figure: Figure; id: string } | null {
+  const box = boundsOf(f, ids);
+  if (!box) return null;
+  const id = freshId(f.blocks, "group");
+  const pad = 2 * GRID;
+  const top = 4 * GRID;
+  const g = readBlock(
+    {
+      kind: "group",
+      id,
+      label: "Group",
+      x: box.x - pad,
+      y: box.y - top,
+      w: box.w + 2 * pad,
+      h: box.h + top + pad,
+    },
+    id
+  ) as Group;
+  return { figure: insert(f, g), id };
+}
+
+export type Align = "left" | "centre" | "right" | "top" | "middle" | "bottom";
+/** Lines blocks up on one edge or middle of the box they make together. A
+ *  boundary takes its contents along. */
+export function align(f: Figure, ids: string[], how: Align): Figure {
+  const box = boundsOf(f, ids);
+  if (!box) return f;
+  return f.blocks
+    .filter((b) => ids.includes(b.id) && b.kind !== "arrow")
+    .reduce((g, b) => {
+      const dx =
+        {
+          left: box.x - b.x,
+          centre: box.x + (box.w - b.w) / 2 - b.x,
+          right: box.x + box.w - b.w - b.x,
+        }[how as "left"] ?? 0;
+      const dy =
+        {
+          top: box.y - b.y,
+          middle: box.y + (box.h - b.h) / 2 - b.y,
+          bottom: box.y + box.h - b.h - b.y,
+        }[how as "top"] ?? 0;
+      return moveBy(g, withContents(f, [b.id]), Math.round(dx), Math.round(dy));
+    }, f);
+}
+
+/** Evens out the gaps between three or more blocks; the outer two stay put. */
+export function distribute(f: Figure, ids: string[], axis: "x" | "y"): Figure {
+  const long = axis === "x" ? "w" : "h";
+  const bs = f.blocks
+    .filter((b) => ids.includes(b.id) && b.kind !== "arrow")
+    .sort((a, b) => a[axis] - b[axis]);
+  const first = bs[0];
+  const last = bs.at(-1);
+  if (!first || !last || bs.length < 3) return f;
+  const total = bs.reduce((s, b) => s + b[long], 0);
+  const gap = (last[axis] + last[long] - first[axis] - total) / (bs.length - 1);
+  let at = first[axis];
+  return bs.reduce((g, b) => {
+    const by = Math.round(at - b[axis]);
+    at += b[long] + gap;
+    return moveBy(g, withContents(f, [b.id]), axis === "x" ? by : 0, axis === "y" ? by : 0);
+  }, f);
+}
 
 export const totalTime = (f: Figure) =>
   Math.max(0, ...f.blocks.filter((b) => b.in !== "none").map((b) => b.delay + b.dur));
@@ -175,6 +267,8 @@ export function sequence(f: Figure, gap = 0.15): Figure {
     at.set(b.id, t);
     return t;
   };
+  // Boundaries are the scenery: there from the start.
+  for (const b of f.blocks) if (b.kind === "group") at.set(b.id, 0);
   for (const b of f.blocks) start(b);
   return {
     ...f,
@@ -202,6 +296,9 @@ export function nameOf(f: Figure, b: Block): string {
   if (b.kind === "arrow") return `${end(b.from)} → ${end(b.to)}`;
   if (isChart(b)) return b.title || `${b.kind[0]?.toUpperCase()}${b.kind.slice(1)} chart`;
   if (b.kind === "stat") return b.value;
+  if (b.kind === "badge") return `Step ${b.text}`;
+  if (b.kind === "service") return b.label || b.glyph;
+  if (b.kind === "note") return b.text.split("\n")[0] || "Note";
   if (b.kind === "text") return b.text.split("\n")[0] || "Text";
   if (b.kind === "icon") return b.icon;
   if (b.kind === "image") return b.src.split("/").pop() || "Image";

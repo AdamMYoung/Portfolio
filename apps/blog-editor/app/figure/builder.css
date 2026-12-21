@@ -61,6 +61,13 @@
   grid-area: lib;
   border-right: 1px solid var(--rd-bevel-light);
 }
+.fb .fb__find {
+  position: sticky;
+  top: calc(var(--space-3) * -1);
+  z-index: 2;
+  margin-bottom: var(--space-2);
+  border-color: var(--sw-cyan-400);
+}
 .fb-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
@@ -351,6 +358,41 @@
   align-items: center;
   gap: var(--space-2);
   cursor: pointer;
+}
+.fb-glyphs {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.fb-glyphs button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 5px;
+  color: var(--color-phosphor);
+  background: var(--rd-plastic-800);
+  border: 1px solid var(--rd-bevel-light);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.fb-glyphs svg {
+  width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fb-glyphs button[aria-pressed="true"] {
+  color: #05010f;
+  background: var(--sw-cyan-400);
+}
+.fb-choice button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 .fb-emoji {
   display: grid;

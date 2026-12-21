@@ -21,10 +21,17 @@ yarn blog:edit      # http://127.0.0.1:3100
   connect them, edit the selection on the right, and time everything on the timeline underneath.
   Chart data is a small grid you can paste a spreadsheet range or CSV into. Click a figure in the
   preview to edit it again.
+  - For infrastructure: **services** (30 to start from, each a card with an icon, a second line, a
+    ×n count and a status light), **boundaries** (titled outlines for a provider, region or network;
+    what sits inside moves with them), **step numbers** that count up, and notes. Find any of them
+    with the search box. Arrows can be straight, curved or elbowed, and leave from a chosen side.
+  - Select several to line them up, even out the gaps, or draw a boundary round them
+    (Cmd/Ctrl+G). With nothing selected you can set the figure to Wide or Widest.
   - It is stored as JSON in a ` ```figure ` fence and drawn by `packages/blog/src/figure.ts` as SVG
     with CSS animation: no script in the post, and the builder's canvas is the same renderer.
   - Keys: Space plays, Cmd/Ctrl+Z undoes, Cmd/Ctrl+D duplicates, arrows nudge (Shift for 10),
     Delete removes, Alt while dragging turns snapping off.
+  - New service icons: one path in `packages/blog/src/figure-glyphs.ts` (generic, no vendor logos).
   - New block types: add the kind to `figure.ts` (type, `readBlock`, `drawBlock`), a tile to
     `lib/figure-library.ts` and its fields to `app/figure/inspector.tsx`.
 - Save (Cmd/Ctrl+S) writes `apps/development/content/blog/<slug>.md`. The slug is locked once the

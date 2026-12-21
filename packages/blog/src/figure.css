@@ -27,6 +27,9 @@
   min-width: 29rem;
   height: auto;
 }
+.fig--wide svg {
+  min-width: 38rem;
+}
 .fig--panel .fig__scroll,
 .fig--grid .fig__scroll {
   background: var(--fig-surface);
@@ -164,6 +167,25 @@
 }
 .fig-shape--solid {
   fill: var(--c);
+}
+.fig-glyph {
+  fill: none;
+  stroke: var(--c);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fig-group {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+.fig-group--tint {
+  fill: var(--c);
+  fill-opacity: 0.07;
+}
+.fig-note {
+  fill: color-mix(in srgb, var(--c) 26%, var(--fig-surface));
 }
 .fig-win {
   fill: color-mix(in srgb, var(--c) 8%, var(--fig-surface));

@@ -103,3 +103,67 @@ test("in a post: drawn, marked for the editor on request, broken ones reported",
   assert.ok(src.slice(Number(at?.[1]), Number(at?.[2])).startsWith("```figure"));
   assert.equal(readingTime(src).words, 1);
 });
+
+test("services, boundaries and steps: drawn, described, and read back safely", async () => {
+  const { inside } = await import("./figure.ts");
+  const f = read({
+    width: 960,
+    blocks: [
+      { kind: "group", id: "g", x: 0, y: 0, w: 400, h: 300, label: "Provider", glyph: "cloud" },
+      {
+        kind: "service",
+        id: "s",
+        x: 40,
+        y: 80,
+        w: 160,
+        h: 60,
+        glyph: "nope",
+        label: "API",
+        count: 3,
+      },
+      { kind: "service", id: "far", x: 600, y: 80, w: 160, h: 60, glyph: "queue", label: "<b>" },
+      { kind: "badge", id: "n", x: 10, y: 10, w: 26, h: 26, text: "12345" },
+    ],
+  });
+  const g = f.blocks[0];
+  assert.ok(g?.kind === "group");
+  assert.deepEqual(
+    inside(f, g).map((b) => b.id),
+    ["s", "n"]
+  );
+  assert.equal(f.blocks[1]?.kind === "service" && f.blocks[1].glyph, "server");
+  const html = renderFigure(f);
+  assert.match(html, /viewBox="0 0 960 /);
+  assert.match(html, /fig--wide/);
+  assert.match(html, /×3/);
+  assert.match(html, /Provider contains API\./);
+  assert.doesNotMatch(html, /<b>|NaN|undefined/);
+  assert.deepEqual(parseFigure(serializeFigure(f)), f);
+  assert.equal(read({ width: 5000, blocks: [] }).width, 640);
+});
+
+test("arrows level up, honour chosen sides, and never double back", () => {
+  const make = (b: object, more: object) =>
+    read({
+      blocks: [
+        { kind: "box", id: "a", x: 0, y: 100, w: 100, h: 60 },
+        { kind: "box", id: "b", w: 100, h: 60, ...b },
+        { kind: "arrow", id: "x", from: "a", to: "b", ...more },
+      ],
+    });
+  const shape = (f: Figure) => arrowShape(f, f.blocks[2] as Arrow);
+  for (const route of ["straight", "elbow"]) {
+    const g = shape(make({ x: 200, y: 106 }, { route }));
+    assert.equal(g?.start.y, g?.end.y, route);
+  }
+  const g = shape(make({ x: 200, y: 300 }, { route: "elbow", fromSide: "left", toSide: "right" }));
+  assert.deepEqual(
+    [g?.start, g?.end],
+    [
+      { x: -5, y: 130 },
+      { x: 305, y: 330 },
+    ]
+  );
+  assert.deepEqual(g?.endDir, { x: -1, y: 0 });
+  assert.doesNotMatch(g?.d ?? "NaN", /NaN/);
+});

@@ -6,13 +6,19 @@ import {
   type ChartKind,
   type Entrance,
   type Figure,
+  GLYPH_NAMES,
+  GLYPHS,
+  type Glyph,
   isChart,
   isShape,
   type Loop,
   MAX_HEIGHT,
   MIN_HEIGHT,
   type ShapeKind,
+  SIDES,
+  WIDTHS,
 } from "@portfolio/blog/figure";
+import type { Align } from "@/lib/figure-ops";
 import { DataGrid } from "./data-grid";
 import { Choice, Field, NumberInput, Swatches, TextField, Toggle } from "./fields";
 
@@ -77,7 +83,76 @@ const EMOJI = [
   "⏱️",
 ];
 
+const GLYPH_TITLES: Partial<Record<Glyph, string>> = {
+  globe: "CDN / DNS",
+  balancer: "load balancer",
+  chip: "AI / GPU",
+  chart: "monitoring",
+  branch: "git / CI",
+  building: "on-premises",
+  pin: "region",
+};
+function GlyphPicker<T extends Glyph | "none">({
+  value,
+  none,
+  onChange,
+}: {
+  value: T;
+  /** Offer "no icon" too. */
+  none?: boolean;
+  onChange: (g: Glyph | "none") => void;
+}) {
+  return (
+    <fieldset className="fb-glyphs">
+      <legend>Icon</legend>
+      {none ? (
+        <button
+          type="button"
+          aria-pressed={value === "none"}
+          title="No icon"
+          onClick={() => onChange("none")}
+        >
+          –
+        </button>
+      ) : null}
+      {GLYPH_NAMES.map((g) => (
+        <button
+          key={g}
+          type="button"
+          aria-pressed={value === g}
+          aria-label={GLYPH_TITLES[g] ?? g}
+          title={GLYPH_TITLES[g] ?? g}
+          onClick={() => onChange(g)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={GLYPHS[g]} />
+          </svg>
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
+const ALIGN: [Align, string, string][] = [
+  ["left", "⇤", "Align left edges"],
+  ["centre", "↔", "Align centres in a column"],
+  ["right", "⇥", "Align right edges"],
+  ["top", "⤒", "Align top edges"],
+  ["middle", "↕", "Align middles in a row"],
+  ["bottom", "⤓", "Align bottom edges"],
+];
+const SIDE_NAMES = {
+  auto: "Automatic",
+  left: "Left",
+  right: "Right",
+  top: "Top",
+  bottom: "Bottom",
+};
+
 type Props = {
+  onAlign: (how: Align) => void;
+  onSpread: (axis: "x" | "y") => void;
+  onGroup: () => void;
   figure: Figure;
   block: Block | null;
   many: number;
@@ -88,11 +163,48 @@ type Props = {
   onUpload: () => void;
 };
 
-export function Inspector({ figure, block: b, many, images, onFigure, onBlock, onUpload }: Props) {
+export function Inspector({
+  figure,
+  block: b,
+  many,
+  images,
+  onFigure,
+  onBlock,
+  onUpload,
+  onAlign,
+  onSpread,
+  onGroup,
+}: Props) {
   if (many > 1)
     return (
       <>
         <h3>{many} blocks selected</h3>
+        <fieldset className="fb-choice">
+          <legend>Line up</legend>
+          {ALIGN.map(([how, icon, title]) => (
+            <button
+              key={how}
+              type="button"
+              title={title}
+              aria-label={title}
+              onClick={() => onAlign(how)}
+            >
+              {icon}
+            </button>
+          ))}
+        </fieldset>
+        <fieldset className="fb-choice">
+          <legend>Even out the gaps (three or more)</legend>
+          <button type="button" disabled={many < 3} onClick={() => onSpread("x")}>
+            Across
+          </button>
+          <button type="button" disabled={many < 3} onClick={() => onSpread("y")}>
+            Down
+          </button>
+        </fieldset>
+        <button type="button" className="ed__btn" onClick={onGroup}>
+          ⬚ Draw a boundary round them
+        </button>
         <p className="fb-hint">
           Drag to move them together. Arrow keys nudge, Delete removes, Cmd/Ctrl+D copies.
         </p>
@@ -115,6 +227,14 @@ export function Inspector({ figure, block: b, many, images, onFigure, onBlock, o
           rows={3}
           placeholder="Left empty, it’s written for you from the labels and numbers."
           onChange={(alt) => onFigure({ alt }, "alt")}
+        />
+        <Choice
+          label="Width (wider fits more in, with smaller text)"
+          value={String(figure.width)}
+          options={WIDTHS.map(
+            (w, i) => [String(w), ["Normal", "Wide", "Widest"][i] ?? ""] as const
+          )}
+          onChange={(w) => onFigure({ width: Number(w) as Figure["width"] }, "width")}
         />
         <Field label="Height">
           <NumberInput
@@ -145,7 +265,15 @@ export function Inspector({ figure, block: b, many, images, onFigure, onBlock, o
 
   return (
     <>
-      <h3>{isChart(b) ? "Chart" : b.kind[0]?.toUpperCase() + b.kind.slice(1)}</h3>
+      <h3>
+        {isChart(b)
+          ? "Chart"
+          : b.kind === "group"
+            ? "Boundary"
+            : b.kind === "badge"
+              ? "Step"
+              : b.kind[0]?.toUpperCase() + b.kind.slice(1)}
+      </h3>
       {isChart(b) ? <ChartFields b={b} set={set} /> : null}
       {isShape(b) ? (
         <>
@@ -169,6 +297,75 @@ export function Inspector({ figure, block: b, many, images, onFigure, onBlock, o
             onChange={(fill) => set({ fill })}
           />
         </>
+      ) : null}
+      {b.kind === "service" ? (
+        <>
+          <TextField label="Name" main value={b.label} onChange={(label) => set({ label })} />
+          <TextField
+            label="Second line"
+            placeholder="eu-west-1, t4g.small, port 443…"
+            value={b.sub}
+            onChange={(sub) => set({ sub })}
+          />
+          <GlyphPicker value={b.glyph} onChange={(glyph) => set({ glyph })} />
+          <Field label="How many">
+            <NumberInput
+              label="How many"
+              value={b.count}
+              min={1}
+              max={999}
+              onChange={(count) => set({ count: Math.round(count) })}
+            />
+          </Field>
+          <Choice
+            label="Status light"
+            value={b.status}
+            options={[
+              ["none", "None"],
+              ["up", "Up"],
+              ["warn", "Warning"],
+              ["down", "Down"],
+            ]}
+            onChange={(status) => set({ status })}
+          />
+        </>
+      ) : null}
+      {b.kind === "group" ? (
+        <>
+          <TextField label="Title" main value={b.label} onChange={(label) => set({ label })} />
+          <TextField
+            label="Beside the title"
+            placeholder="eu-west-1, 10.0.0.0/16…"
+            value={b.sub}
+            onChange={(sub) => set({ sub })}
+          />
+          <GlyphPicker none value={b.glyph} onChange={(glyph) => set({ glyph })} />
+          <Choice
+            label="Outline"
+            value={b.line}
+            options={[
+              ["solid", "Solid"],
+              ["dashed", "Dashed"],
+              ["dotted", "Dotted"],
+            ]}
+            onChange={(line) => set({ line })}
+          />
+          <Toggle label="Tint the inside" value={b.tint} onChange={(tint) => set({ tint })} />
+          <p className="fb-hint">
+            Whatever sits inside moves with it. Drag it by its title or outline.
+          </p>
+        </>
+      ) : null}
+      {b.kind === "badge" ? (
+        <TextField
+          label="Number or letter"
+          main
+          value={b.text}
+          onChange={(text) => set({ text })}
+        />
+      ) : null}
+      {b.kind === "note" ? (
+        <TextField label="Note" main rows={3} value={b.text} onChange={(text) => set({ text })} />
       ) : null}
       {b.kind === "stat" ? (
         <>
@@ -268,6 +465,19 @@ export function Inspector({ figure, block: b, many, images, onFigure, onBlock, o
             ]}
             onChange={(route) => set({ route })}
           />
+          <div className="fb-pair">
+            {(["fromSide", "toSide"] as const).map((which) => (
+              <Field key={which} label={which === "fromSide" ? "Leaves from" : "Arrives at"}>
+                <select value={b[which]} onChange={(e) => set({ [which]: e.target.value })}>
+                  {SIDES.map((x) => (
+                    <option key={x} value={x}>
+                      {SIDE_NAMES[x]}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            ))}
+          </div>
           <Choice
             label="Heads"
             value={b.head}

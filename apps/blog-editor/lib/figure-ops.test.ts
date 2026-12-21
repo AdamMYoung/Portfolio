@@ -3,8 +3,11 @@ import { test } from "node:test";
 import { type Figure, readFigure } from "@portfolio/blog/figure";
 import { LIBRARY, place, TEMPLATES } from "./figure-library.ts";
 import {
+  align,
+  distribute,
   duplicate,
   figureAt,
+  hit,
   moveBy,
   parseCells,
   remove,
@@ -12,6 +15,8 @@ import {
   snapMove,
   toFence,
   toNumber,
+  withContents,
+  wrapInGroup,
 } from "./figure-ops.ts";
 
 const fig = (): Figure =>
@@ -63,7 +68,10 @@ test("moving, deleting and copying keep arrows sensible", () => {
 });
 
 test("snapping prefers another block's edge over the grid", () => {
-  const s = snapMove({ x: 203, y: 97, w: 80, h: 40 }, [{ x: 205, y: 0, w: 100, h: 50 }], 300);
+  const s = snapMove({ x: 203, y: 97, w: 80, h: 40 }, [{ x: 205, y: 0, w: 100, h: 50 }], {
+    width: 640,
+    height: 300,
+  });
   assert.equal(s.x, 205);
   assert.equal(s.y, 100);
   assert.deepEqual(s.guides, [{ axis: "x", at: 205 }]);
@@ -96,4 +104,39 @@ test("clipboard tables: tabs, CSV, thousands and currency", () => {
   assert.equal(toNumber("45%"), 45);
   assert.equal(toNumber("n/a"), null);
   assert.equal(toNumber(""), null);
+});
+
+test("a boundary wraps, carries its contents, and can be reached past", () => {
+  const w = wrapInGroup(fig(), ["a", "b"]);
+  assert.ok(w);
+  assert.equal(w.figure.blocks[0]?.id, w.id);
+  assert.deepEqual(withContents(w.figure, [w.id]), [w.id, "a", "b"]);
+  assert.equal(hit(w.figure, { x: 150, y: 25 }), undefined); // between the boxes
+  assert.equal(hit(w.figure, { x: 50, y: 25 })?.id, "a");
+  assert.equal(hit(w.figure, { x: 0, y: -28 })?.id, w.id); // its title
+  assert.equal(wrapInGroup(fig(), ["loose"]), null);
+});
+
+test("aligning and spreading", () => {
+  const f = readFigure({
+    height: 300,
+    blocks: [
+      { kind: "box", id: "a", x: 0, y: 0, w: 100, h: 40 },
+      { kind: "box", id: "b", x: 110, y: 30, w: 100, h: 60 },
+      { kind: "box", id: "c", x: 400, y: 90, w: 100, h: 40 },
+    ],
+  }) as Figure;
+  const ids = ["a", "b", "c"];
+  assert.deepEqual(
+    align(f, ids, "top").blocks.map((b) => b.y),
+    [0, 0, 0]
+  );
+  assert.deepEqual(
+    align(f, ids, "middle").blocks.map((b) => b.y + b.h / 2),
+    [65, 65, 65]
+  );
+  assert.deepEqual(
+    distribute(f, ids, "x").blocks.map((b) => b.x),
+    [0, 200, 400]
+  );
 });

@@ -6,6 +6,10 @@
  * so they cannot drift apart. Motion is CSS only (figure.css).
  */
 
+import { GLYPH_NAMES, GLYPHS, type Glyph } from "./figure-glyphs.ts";
+
+export { GLYPH_NAMES, GLYPHS, type Glyph };
+
 export const COLORS = ["cyan", "amber", "pink", "violet", "green", "ink", "dim"] as const;
 export type Color = (typeof COLORS)[number];
 /** Categorical order, checked for colour-blind separation between neighbours. */
@@ -79,6 +83,33 @@ export type Icon = Base & { kind: "icon"; icon: string };
 export type Win = Base & { kind: "browser" | "terminal"; title: string; text: string };
 export type Picture = Base & { kind: "image"; src: string };
 
+/** A running thing: a card with an icon, a name and a line about it. */
+export type Service = Base & {
+  kind: "service";
+  glyph: Glyph;
+  label: string;
+  sub: string;
+  /** Drawn as a stack with ×n when there is more than one. */
+  count: number;
+  status: "none" | "up" | "warn" | "down";
+};
+/** A titled boundary round other blocks: a provider, a region, a network. What
+ *  is in it is whatever sits inside its outline. */
+export type Group = Base & {
+  kind: "group";
+  glyph: Glyph | "none";
+  label: string;
+  sub: string;
+  line: "solid" | "dashed" | "dotted";
+  tint: boolean;
+};
+/** A numbered step to point at from the text. */
+export type Badge = Base & { kind: "badge"; text: string };
+export type Note = Base & { kind: "note"; text: string };
+
+export const SIDES = ["auto", "left", "right", "top", "bottom"] as const;
+export type SideName = (typeof SIDES)[number];
+
 /** An arrow runs between blocks (by id, so it follows them) or loose points. */
 export type End = string | { x: number; y: number };
 export type Arrow = Base & {
@@ -86,6 +117,9 @@ export type Arrow = Base & {
   from: End;
   to: End;
   route: "straight" | "elbow" | "curve";
+  /** Which side of each block it uses. */
+  fromSide: SideName;
+  toSide: SideName;
   head: "end" | "both" | "none";
   dashed: boolean;
   /** Dots travelling along it. */
@@ -93,9 +127,22 @@ export type Arrow = Base & {
   label: string;
 };
 
-export type Block = Chart | Stat | Shape | Text | Icon | Win | Picture | Arrow;
+export type Block =
+  | Chart
+  | Stat
+  | Shape
+  | Service
+  | Group
+  | Badge
+  | Note
+  | Text
+  | Icon
+  | Win
+  | Picture
+  | Arrow;
 export type Kind = Block["kind"];
 export type Figure = {
+  width: Width;
   height: number;
   background: "panel" | "grid" | "none";
   caption: string;
@@ -103,10 +150,12 @@ export type Figure = {
   blocks: Block[];
 };
 
-/** Every figure is drawn on this width; the post scales it to the column. */
-export const WIDTH = 640;
+/** The width a figure is drawn on; the post scales it to the column. The wider
+ *  ones fit more in, with smaller text. */
+export const WIDTHS = [640, 800, 960] as const;
+export type Width = (typeof WIDTHS)[number];
 export const MIN_HEIGHT = 120;
-export const MAX_HEIGHT = 900;
+export const MAX_HEIGHT = 1200;
 
 export const isChart = (b: Block): b is Chart => (CHARTS as readonly string[]).includes(b.kind);
 export const isShape = (b: Block): b is Shape => (SHAPES as readonly string[]).includes(b.kind);
@@ -189,6 +238,30 @@ export function readBlock(v: unknown, fallbackId: string): Block | null {
         stacked: r.stacked === true,
       };
     }
+    case "service":
+      return {
+        ...base,
+        kind,
+        glyph: one(r.glyph, GLYPH_NAMES, "server"),
+        label: str(r.label, "", 80),
+        sub: str(r.sub, "", 120),
+        count: Math.round(num(r.count, 1, 1, 999)),
+        status: one(r.status, ["none", "up", "warn", "down"] as const, "none"),
+      };
+    case "group":
+      return {
+        ...base,
+        kind,
+        glyph: one(r.glyph, [...GLYPH_NAMES, "none"] as const, "none"),
+        label: str(r.label, "", 80),
+        sub: str(r.sub, "", 120),
+        line: one(r.line, ["solid", "dashed", "dotted"] as const, "dashed"),
+        tint: r.tint !== false,
+      };
+    case "badge":
+      return { ...base, kind, text: str(r.text, "1", 3) };
+    case "note":
+      return { ...base, kind, text: str(r.text, "", 400) };
     case "stat":
       return { ...base, kind, value: str(r.value, "0", 24), label: str(r.label, "", 80) };
     case "box":
@@ -232,6 +305,8 @@ export function readBlock(v: unknown, fallbackId: string): Block | null {
         from: end(r.from, { x: 80, y: 80 }),
         to: end(r.to, { x: 240, y: 80 }),
         route: one(r.route, ["straight", "elbow", "curve"] as const, "straight"),
+        fromSide: one(r.fromSide, SIDES, "auto"),
+        toSide: one(r.toSide, SIDES, "auto"),
         head: one(r.head, ["end", "both", "none"] as const, "end"),
         dashed: r.dashed === true,
         flow: r.flow === true,
@@ -255,6 +330,7 @@ export function readFigure(v: unknown): Figure | null {
     blocks.push(block);
   });
   return {
+    width: WIDTHS.find((w) => w === r.width) ?? 640,
     height: num(r.height, 320, MIN_HEIGHT, MAX_HEIGHT),
     background: one(r.background, ["panel", "grid", "none"] as const, "panel"),
     caption: str(r.caption, "", 400),
@@ -286,10 +362,11 @@ export function serializeFigure(f: Figure): string {
     }
     return `    ${JSON.stringify(out)}`;
   };
+  const width = f.width === 640 ? [] : [`  "width": ${f.width},`];
   const head = (["height", "background", "caption", "alt"] as const)
     .filter((k) => k === "height" || f[k])
     .map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(f[k])},`);
-  return ["{", ...head, '  "blocks": [', f.blocks.map(line).join(",\n"), "  ]", "}"]
+  return ["{", ...width, ...head, '  "blocks": [', f.blocks.map(line).join(",\n"), "  ]", "}"]
     .filter(Boolean)
     .join("\n");
 }
@@ -795,6 +872,132 @@ function drawStat(b: Stat): string {
 }
 
 /* ------------------------------------------------------------------ *
+ * Infrastructure: services, boundaries, step numbers, notes
+ * ------------------------------------------------------------------ */
+const glyph = (name: Glyph, x: number, y: number, size: number) =>
+  `<path d="${GLYPHS[name]}" transform="translate(${r2(x)} ${r2(y)}) scale(${r2(size / 24)})" class="fig-glyph" stroke-width="${r2((1.7 * 24) / size)}"/>`;
+
+/** Shrinks a label until it fits, wrapping to at most `max` lines. */
+function fitText(s: string, w: number, size: number, max: number) {
+  let lines = s ? wrapText(s, w, size) : [];
+  while (size > 10 && (lines.length > max || lines.some((l) => widthOf(l, size) > w))) {
+    size--;
+    lines = wrapText(s, w, size);
+  }
+  return { size, lines: lines.slice(0, max).map((l) => clip(l, w, size)) };
+}
+
+const STATUS = { up: "green", warn: "amber", down: "pink" } as const;
+
+function drawService(b: Service): string {
+  // More than one: the edges of the others peek out behind the front card.
+  const behind = Math.min(2, b.count - 1);
+  const off = behind * 5;
+  const w = b.w - off;
+  const h = b.h - off;
+  let out = "";
+  for (let i = behind; i > 0; i--)
+    out += `<rect x="${i * 5}" y="${off - i * 5}" width="${r2(w)}" height="${r2(h)}" rx="8" class="fig-shape fig-shape--soft" stroke-opacity="${1 - i * 0.28}"/>`;
+  let card = `<rect width="${r2(w)}" height="${r2(h)}" rx="8" class="fig-shape fig-shape--soft"/>`;
+  // Side by side if there's room for the longest word, icon on top if not.
+  const word = Math.max(0, ...b.label.split(/\s+/).map((x) => widthOf(x, 12)));
+  const wide = w / h > 1.55 && word <= w - Math.min(34, h - 18) - 36;
+  if (wide) {
+    const g = Math.min(34, h - 18);
+    const x = 14 + g + 12;
+    const room = w - x - 10;
+    const label = fitText(b.label, room, 15, h > 62 ? 2 : 1);
+    const sub = !b.sub || h <= 40 ? [] : h > 84 ? wrapText(b.sub, room, 12).slice(0, 2) : [b.sub];
+    const total = label.lines.length * label.size * 1.2 + sub.length * 15;
+    let y = (h - total) / 2;
+    card += glyph(b.glyph, 14, (h - g) / 2, g);
+    for (const l of label.lines) {
+      card += text(x, y + label.size * 0.93, l, { size: label.size, cls: "fig-t--bold" });
+      y += label.size * 1.2;
+    }
+    for (const l of sub) {
+      card += text(x, y + 12, clip(l, room, 12), { size: 12, cls: "fig-t--dim" });
+      y += 15;
+    }
+  } else {
+    const room = w - 14;
+    const label = fitText(b.label, room, 14, 2);
+    const sub = b.sub ? [b.sub] : [];
+    const words = label.lines.length * label.size * 1.2 + sub.length * 15;
+    const g = Math.max(18, Math.min(42, h - words - 26, w - 24));
+    let y = (h - words - g - 8) / 2;
+    card += glyph(b.glyph, (w - g) / 2, y, g);
+    y += g + 8;
+    for (const l of label.lines) {
+      card += text(w / 2, y + label.size * 0.93, l, {
+        size: label.size,
+        anchor: "middle",
+        cls: "fig-t--bold",
+      });
+      y += label.size * 1.2;
+    }
+    for (const l of sub)
+      card += text(w / 2, y + 12, clip(l, room, 12), {
+        size: 12,
+        anchor: "middle",
+        cls: "fig-t--dim",
+      });
+  }
+  if (b.status !== "none")
+    card += `<circle cx="${r2(w - 12)}" cy="12" r="4.5" class="fig-fill" style="${paint(STATUS[b.status])}"><title>${b.status}</title></circle>`;
+  if (b.count > 1) {
+    const n = `×${b.count}`;
+    const tw = widthOf(n, 12) + 12;
+    card += `<rect x="${r2(w - tw - 8)}" y="${r2(h - 10)}" width="${r2(tw)}" height="20" rx="10" class="fig-fill"/>${text(w - 8 - tw / 2, h + 4, n, { size: 12, anchor: "middle", cls: `fig-t--bold fig-t--on-${b.color}` })}`;
+  }
+  return out + (off ? `<g transform="translate(0 ${off})">${card}</g>` : card);
+}
+
+/** Where a boundary's title sits, also its handle in the builder. */
+export const groupTitle = (b: Group) => ({
+  x: b.x + 6,
+  y: b.y + 5,
+  w: Math.min(
+    b.w - 12,
+    (b.glyph === "none" ? 0 : 24) +
+      widthOf(b.label, 14) +
+      (b.sub ? widthOf(b.sub, 12) + 10 : 0) +
+      16
+  ),
+  h: 26,
+});
+
+function drawGroup(b: Group): string {
+  const dash = { solid: "", dashed: ' stroke-dasharray="8 6"', dotted: ' stroke-dasharray="1 6"' };
+  const x = b.glyph === "none" ? 14 : 38;
+  const label = clip(b.label, b.w - x - 12, 14);
+  const after = x + widthOf(label, 14) + 10;
+  return `<rect width="${b.w}" height="${b.h}" rx="10" class="fig-group${b.tint ? " fig-group--tint" : ""}"${dash[b.line]}/>${b.glyph === "none" ? "" : glyph(b.glyph, 13, 9, 18)}${text(x, 23, label, { size: 14, cls: "fig-t--bold" })}${b.sub ? text(after, 23, clip(b.sub, b.w - after - 12, 12), { size: 12, cls: "fig-t--dim" }) : ""}`;
+}
+
+/** The blocks inside a boundary: those whose middle is, except bigger ones. */
+export const inside = (f: Figure, g: Group): Block[] =>
+  f.blocks.filter((b) => {
+    if (b.id === g.id || b.kind === "arrow") return false;
+    if (b.kind === "group" && b.w * b.h >= g.w * g.h) return false;
+    const x = b.x + b.w / 2;
+    const y = b.y + b.h / 2;
+    return x > g.x && x < g.x + g.w && y > g.y && y < g.y + g.h;
+  });
+
+function drawBadge(b: Badge): string {
+  const r = Math.min(b.w, b.h) / 2;
+  const size = Math.min(r * 1.15, (r * 1.6) / (Math.max(1, [...b.text].length) * CHAR.mono));
+  return `<circle cx="${r2(b.w / 2)}" cy="${r2(b.h / 2)}" r="${r2(r)}" class="fig-fill"/>${text(b.w / 2, b.h / 2 + size * 0.35, b.text, { size: r2(size), anchor: "middle", cls: `fig-t--bold fig-t--on-${b.color}` })}`;
+}
+
+function drawNote(b: Note): string {
+  const c = 14;
+  const lines = wrapText(b.text, b.w - 22, 13).slice(0, Math.max(1, Math.floor((b.h - 14) / 17)));
+  return `<path d="M0 0H${r2(b.w - c)}L${b.w} ${c}V${b.h}H0Z" class="fig-note"/><path d="M${r2(b.w - c)} 0V${c}H${b.w}Z" class="fig-fill" fill-opacity="0.55"/>${lines.map((l, i) => text(10, 20 + i * 17, l)).join("")}`;
+}
+
+/* ------------------------------------------------------------------ *
  * Arrows
  * ------------------------------------------------------------------ */
 type P = { x: number; y: number };
@@ -806,7 +1009,15 @@ const NORMAL: Record<Side, P> = {
   b: { x: 0, y: 1 },
 };
 
-type Anchor = { c: P; w: number; h: number; round: boolean; diamond: boolean };
+type Anchor = {
+  c: P;
+  w: number;
+  h: number;
+  round: boolean;
+  diamond: boolean;
+  /** Use this x or y instead of the middle, to line up with the other end. */
+  level?: Partial<P>;
+};
 function anchorOf(f: Figure, e: End): Anchor {
   const b = typeof e === "string" ? f.blocks.find((x) => x.id === e && x.kind !== "arrow") : null;
   if (b)
@@ -836,8 +1047,8 @@ function exit(a: Anchor, to: P): P {
   return { x: a.c.x + dx * k, y: a.c.y + dy * k };
 }
 const sideOf = (a: Anchor, s: Side): P => ({
-  x: a.c.x + (NORMAL[s].x * a.w) / 2,
-  y: a.c.y + (NORMAL[s].y * a.h) / 2,
+  x: NORMAL[s].x ? a.c.x + (NORMAL[s].x * a.w) / 2 : (a.level?.x ?? a.c.x),
+  y: NORMAL[s].y ? a.c.y + (NORMAL[s].y * a.h) / 2 : (a.level?.y ?? a.c.y),
 });
 
 export type ArrowShape = { d: string; start: P; end: P; mid: P; startDir: P; endDir: P };
@@ -854,9 +1065,25 @@ export function arrowShape(f: Figure, a: Arrow): ArrowShape | null {
     on ? { x: p.x + dir.x * pad, y: p.y + dir.y * pad } : p;
   const pt = (p: P) => `${r2(p.x)} ${r2(p.y)}`;
 
-  if (a.route === "straight") {
-    let s = exit(A, B.c);
-    let e = exit(B, A.c);
+  // Two blocks almost level get a dead level line, not one that's a hair off.
+  if (A.w && B.w)
+    for (const [axis, size] of [
+      ["x", "w"],
+      ["y", "h"],
+    ] as const) {
+      const off = Math.abs(A.c[axis] - B.c[axis]);
+      if (off && off <= Math.min(12, A[size] / 3, B[size] / 3)) {
+        const level = (A.c[axis] + B.c[axis]) / 2;
+        A.level = { ...A.level, [axis]: level };
+        B.level = { ...B.level, [axis]: level };
+      }
+    }
+  const chosen = a.fromSide !== "auto" || a.toSide !== "auto";
+  if (a.route === "straight" && !chosen) {
+    const from = { ...A.c, ...A.level };
+    const to = { ...B.c, ...B.level };
+    let s = exit({ ...A, c: from }, to);
+    let e = exit({ ...B, c: to }, from);
     const len = Math.hypot(e.x - s.x, e.y - s.y);
     // Too close, or the blocks overlap and it would point backwards.
     if (len < 14 || (e.x - s.x) * (B.c.x - A.c.x) + (e.y - s.y) * (B.c.y - A.c.y) < 0) return null;
@@ -873,28 +1100,154 @@ export function arrowShape(f: Figure, a: Arrow): ArrowShape | null {
     };
   }
 
-  // Leave by the side that faces the other end with the most room between them.
+  // Left to itself, leave by the side that faces the other end with the most
+  // room between them.
   const dx = B.c.x - A.c.x;
   const dy = B.c.y - A.c.y;
   const roomX = Math.abs(dx) - (A.w + B.w) / 2;
   const roomY = Math.abs(dy) - (A.h + B.h) / 2;
   const across = roomX >= roomY;
-  if (Math.max(roomX, roomY) < 8) return null;
-  const sa: Side = across ? (dx > 0 ? "r" : "l") : dy > 0 ? "b" : "t";
-  const sb: Side = across ? (dx > 0 ? "l" : "r") : dy > 0 ? "t" : "b";
-  const s = push(sideOf(A, sa), NORMAL[sa], A.w > 0);
-  const e = push(sideOf(B, sb), NORMAL[sb], B.w > 0);
-  const mid = { x: (s.x + e.x) / 2, y: (s.y + e.y) / 2 };
-  const endDir = { x: -NORMAL[sb].x, y: -NORMAL[sb].y };
-  const startDir = { x: -NORMAL[sa].x, y: -NORMAL[sa].y };
-  const bend = across ? Math.abs(e.x - s.x) / 2 : Math.abs(e.y - s.y) / 2;
-  const d =
-    a.route === "curve"
-      ? `M${pt(s)}C${r2(s.x + NORMAL[sa].x * bend)} ${r2(s.y + NORMAL[sa].y * bend)} ${r2(e.x + NORMAL[sb].x * bend)} ${r2(e.y + NORMAL[sb].y * bend)} ${pt(e)}`
-      : across
-        ? `M${pt(s)}H${r2(mid.x)}V${r2(e.y)}H${r2(e.x)}`
-        : `M${pt(s)}V${r2(mid.y)}H${r2(e.x)}V${r2(e.y)}`;
-  return { d, start: s, end: e, mid, startDir, endDir };
+  if (!chosen && Math.max(roomX, roomY) < 8) return null;
+  const pick = (name: SideName, auto: Side): Side => (name === "auto" ? auto : (name[0] as Side));
+  const sa = pick(a.fromSide, across ? (dx > 0 ? "r" : "l") : dy > 0 ? "b" : "t");
+  const sb = pick(a.toSide, across ? (dx > 0 ? "l" : "r") : dy > 0 ? "t" : "b");
+  const na = NORMAL[sa];
+  const nb = NORMAL[sb];
+  const s = push(sideOf(A, sa), na, A.w > 0);
+  const e = push(sideOf(B, sb), nb, B.w > 0);
+  const len = Math.hypot(e.x - s.x, e.y - s.y);
+  if (len < 8) return null;
+  const ends = {
+    start: s,
+    end: e,
+    startDir: { x: 0 - na.x, y: 0 - na.y },
+    endDir: { x: 0 - nb.x, y: 0 - nb.y },
+  };
+
+  if (a.route === "straight") {
+    const u = { x: (e.x - s.x) / len, y: (e.y - s.y) / len };
+    return {
+      ...ends,
+      d: `M${pt(s)}L${pt(e)}`,
+      mid: { x: (s.x + e.x) / 2, y: (s.y + e.y) / 2 },
+      startDir: { x: -u.x, y: -u.y },
+      endDir: u,
+    };
+  }
+  if (a.route === "curve") {
+    const facing = na.x === -nb.x && na.y === -nb.y;
+    const bend =
+      facing && !chosen
+        ? (across ? Math.abs(e.x - s.x) : Math.abs(e.y - s.y)) / 2
+        : Math.max(30, len / 2);
+    const c1 = { x: s.x + na.x * bend, y: s.y + na.y * bend };
+    const c2 = { x: e.x + nb.x * bend, y: e.y + nb.y * bend };
+    return {
+      ...ends,
+      d: `M${pt(s)}C${pt(c1)} ${pt(c2)} ${pt(e)}`,
+      mid: { x: (s.x + 3 * c1.x + 3 * c2.x + e.x) / 8, y: (s.y + 3 * c1.y + 3 * c2.y + e.y) / 8 },
+    };
+  }
+  const path = elbow(s, na, e, nb);
+  return { ...ends, d: rounded(path), mid: halfway(path) };
+}
+
+/** Right-angled way from `s` to `e`, setting off along `na` and arriving
+ *  against `nb`: the shortest of the sensible shapes that never doubles back. */
+function elbow(s: P, na: P, e: P, nb: P): P[] {
+  const facing = na.x === -nb.x && na.y === -nb.y;
+  const gap = na.x ? (e.x - s.x) * na.x : (e.y - s.y) * na.y;
+  // The straight bit at each end; shorter when the two face each other closely.
+  const k = facing && gap > 0 ? Math.min(18, gap / 2) : 18;
+  const p = { x: s.x + na.x * k, y: s.y + na.y * k };
+  const q = { x: e.x + nb.x * k, y: e.y + nb.y * k };
+  const mx = (p.x + q.x) / 2;
+  const my = (p.y + q.y) / 2;
+  const ways: P[][] = [
+    [
+      { x: mx, y: p.y },
+      { x: mx, y: q.y },
+    ],
+    [
+      { x: p.x, y: my },
+      { x: q.x, y: my },
+    ],
+    [{ x: q.x, y: p.y }],
+    [{ x: p.x, y: q.y }],
+  ];
+  let best: P[] = [s, e];
+  let least = Number.POSITIVE_INFINITY;
+  for (const way of ways) {
+    // Drop points that don't turn a corner.
+    const pts = [s, p, ...way, q, e].filter(
+      (c, i, all) => !i || Math.hypot(c.x - (all[i - 1] as P).x, c.y - (all[i - 1] as P).y) > 0.01
+    );
+    let cost = 0;
+    const kept: P[] = [];
+    pts.forEach((c, i) => {
+      const before = pts[i - 1];
+      const after = pts[i + 1];
+      if (!before) {
+        kept.push(c);
+        return;
+      }
+      cost += Math.abs(c.x - before.x) + Math.abs(c.y - before.y);
+      if (!after) {
+        kept.push(c);
+        return;
+      }
+      const turn = (c.x - before.x) * (after.x - c.x) + (c.y - before.y) * (after.y - c.y);
+      const cross = (c.x - before.x) * (after.y - c.y) - (c.y - before.y) * (after.x - c.x);
+      if (turn < -0.01) cost += 10_000;
+      if (Math.abs(cross) > 0.01) {
+        cost += 12;
+        kept.push(c);
+      }
+    });
+    if (cost < least - 0.01) {
+      least = cost;
+      best = kept;
+    }
+  }
+  return best;
+}
+
+/** A path through the points with its corners rounded off. */
+function rounded(pts: P[]): string {
+  const pt = (p: P) => `${r2(p.x)} ${r2(p.y)}`;
+  return pts
+    .map((p, i) => {
+      const a = pts[i - 1];
+      const b = pts[i + 1];
+      if (!a) return `M${pt(p)}`;
+      if (!b) return `L${pt(p)}`;
+      const la = Math.hypot(p.x - a.x, p.y - a.y);
+      const lb = Math.hypot(b.x - p.x, b.y - p.y);
+      const r = Math.min(8, la / 2, lb / 2);
+      const on = (q: P, l: number) => ({
+        x: p.x + ((q.x - p.x) * r) / l,
+        y: p.y + ((q.y - p.y) * r) / l,
+      });
+      return `L${pt(on(a, la))}Q${pt(p)} ${pt(on(b, lb))}`;
+    })
+    .join("");
+}
+
+/** The middle of the longest stretch near half way: a clear spot for a label. */
+function halfway(pts: P[]): P {
+  const runs = pts.slice(1).map((p, i) => {
+    const a = pts[i] as P;
+    return {
+      len: Math.hypot(p.x - a.x, p.y - a.y),
+      mid: { x: (a.x + p.x) / 2, y: (a.y + p.y) / 2 },
+    };
+  });
+  const middle = runs.slice(1, -1);
+  const pool = middle.some((r) => r.len > 36) ? middle : runs;
+  return pool.reduce(
+    (best, r) => (r.len > best.len ? r : best),
+    pool[0] ?? { len: 0, mid: pts[0] as P }
+  ).mid;
 }
 
 const headAt = (p: P, dir: P) => {
@@ -964,6 +1317,14 @@ function drawBlock(f: Figure, b: Block): string {
         : `<rect width="${b.w}" height="${b.h}" rx="6" class="fig-shape fig-shape--outline"/>`;
     case "arrow":
       return drawArrow(f, b);
+    case "service":
+      return drawService(b);
+    case "group":
+      return drawGroup(b);
+    case "badge":
+      return drawBadge(b);
+    case "note":
+      return drawNote(b);
     default:
       return drawShape(b);
   }
@@ -987,18 +1348,18 @@ export function renderBlocks(f: Figure): string {
 export function renderSvg(f: Figure): string {
   const grid =
     f.background === "grid"
-      ? `<path d="${range(Math.floor(WIDTH / 32) + 1)
+      ? `<path d="${range(Math.floor(f.width / 32) + 1)
           .map((i) => `M${i * 32} 0V${f.height}`)
           .join("")}${range(Math.floor(f.height / 32) + 1)
-          .map((i) => `M0 ${i * 32}H${WIDTH}`)
+          .map((i) => `M0 ${i * 32}H${f.width}`)
           .join("")}" class="fig-backgrid"/>`
       : "";
-  return `<svg viewBox="0 0 ${WIDTH} ${f.height}" role="img" aria-label="${esc(f.alt || describe(f))}" xmlns="http://www.w3.org/2000/svg">${grid}${renderBlocks(f)}</svg>`;
+  return `<svg viewBox="0 0 ${f.width} ${f.height}" role="img" aria-label="${esc(f.alt || describe(f))}" xmlns="http://www.w3.org/2000/svg">${grid}${renderBlocks(f)}</svg>`;
 }
 
 /** The figure as it appears in a post. */
 export function renderFigure(f: Figure, attrs = ""): string {
-  return `<figure class="fig fig--${f.background}"${attrs}><div class="fig__scroll" tabindex="0" role="region" aria-label="Figure${f.caption ? `: ${esc(f.caption)}` : ""}">${renderSvg(f)}</div>${f.caption ? `<figcaption>${esc(f.caption)}</figcaption>` : ""}</figure>`;
+  return `<figure class="fig fig--${f.background}${f.width > 640 ? " fig--wide" : ""}"${attrs}><div class="fig__scroll" tabindex="0" role="region" aria-label="Figure${f.caption ? `: ${esc(f.caption)}` : ""}">${renderSvg(f)}</div>${f.caption ? `<figcaption>${esc(f.caption)}</figcaption>` : ""}</figure>`;
 }
 
 /** What the figure says, for people who can't see it. Used when no alt text
@@ -1006,6 +1367,8 @@ export function renderFigure(f: Figure, attrs = ""): string {
 export function describe(f: Figure): string {
   const nameOf = (e: End) => {
     const b = typeof e === "string" ? f.blocks.find((x) => x.id === e) : null;
+    if (b?.kind === "badge") return "";
+    if (b?.kind === "service") return b.label || b.glyph;
     return b
       ? ("label" in b && b.label) || ("title" in b && b.title) || ("text" in b && b.text) || b.kind
       : "";
@@ -1022,7 +1385,18 @@ export function describe(f: Figure): string {
         return `${b.title || `${b.kind} chart`} (${b.kind} chart). ${data.join("; ")}.`;
       }
       if (b.kind === "stat") return `${b.value} ${b.label}.`;
-      if (b.kind === "text") return b.text;
+      if (b.kind === "text" || b.kind === "note") return b.text;
+      if (b.kind === "badge") return "";
+      if (b.kind === "group") {
+        const names = inside(f, b)
+          .map((x) => nameOf(x.id))
+          .filter(Boolean);
+        return b.label && names.length ? `${b.label} contains ${names.join(", ")}.` : "";
+      }
+      if (b.kind === "service") {
+        const extra = [b.sub, b.count > 1 ? `${b.count} of them` : ""].filter(Boolean).join(", ");
+        return extra ? `${b.label || b.glyph}: ${extra}.` : "";
+      }
       if (b.kind === "arrow") {
         const [from, to] = [nameOf(b.from), nameOf(b.to)];
         return from && to ? `${from} to ${to}${b.label ? ` (${b.label})` : ""}.` : "";

@@ -5,12 +5,12 @@ import {
   arrowShape,
   type Block,
   type Figure,
+  groupTitle,
   MAX_HEIGHT,
   MIN_HEIGHT,
   readBlock,
   renderBlocks,
   renderSvg,
-  WIDTH,
 } from "@portfolio/blog/figure";
 import {
   type DragEvent,
@@ -23,10 +23,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { EMPTY, freshId, LIBRARY, place, TEMPLATES, type Tile } from "@/lib/figure-library";
+import { EMPTY, freshId, insert, LIBRARY, place, TEMPLATES, type Tile } from "@/lib/figure-library";
 import {
+  align,
   type Box,
   boundsOf,
+  distribute,
   duplicate,
   type Guide,
   hit,
@@ -38,6 +40,8 @@ import {
   sequence,
   snapMove,
   totalTime,
+  withContents,
+  wrapInGroup,
 } from "@/lib/figure-ops";
 import { Inspector } from "./inspector";
 import { Timeline } from "./timeline";
@@ -96,6 +100,17 @@ function TemplateThumb({ figure }: { figure: Figure }) {
   );
 }
 
+/** The library, narrowed to tiles whose name or description has every word. */
+const search = (q: string) => {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return LIBRARY.map((g) => ({
+    ...g,
+    tiles: g.tiles.filter((t) =>
+      words.every((w) => `${t.name} ${t.hint} ${g.name}`.toLowerCase().includes(w))
+    ),
+  })).filter((g) => g.tiles.length);
+};
+
 /* ---- the builder ------------------------------------------------------ */
 type Gesture =
   | {
@@ -142,6 +157,8 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
   const [time, setTime] = useState<number | null>(null);
   const [playing, setPlaying] = useState(0);
   const [dropping, setDropping] = useState(false);
+  const [find, setFind] = useState("");
+  const found = useMemo(() => search(find), [find]);
   const dialog = useRef<HTMLDialogElement>(null);
   const overlay = useRef<SVGSVGElement>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -161,7 +178,7 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
     setPlaying(0);
   }, []);
   const add = (b: Block, f = figure) => {
-    change({ ...f, blocks: [...f.blocks, b] });
+    change(insert(f, b));
     setSelected([b.id]);
     setTime(null);
   };
@@ -214,8 +231,10 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
       setSelected((s) => (s.includes(b.id) ? s.filter((x) => x !== b.id) : [...s, b.id]));
       return;
     }
-    const ids = selected.includes(b.id) ? selected : [b.id];
-    setSelected(ids);
+    const chosen = selected.includes(b.id) ? selected : [b.id];
+    setSelected(chosen);
+    // A boundary brings along what's in it.
+    const ids = withContents(figure, chosen);
     begin(e, {
       kind: "move",
       from: at(e),
@@ -239,7 +258,7 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
       let to = { x: dx, y: dy };
       if (g.box && !e.altKey) {
         const others = g.start.blocks.filter((b) => b.kind !== "arrow" && !g.ids.includes(b.id));
-        const s = snapMove({ ...g.box, x: g.box.x + dx, y: g.box.y + dy }, others, figure.height);
+        const s = snapMove({ ...g.box, x: g.box.x + dx, y: g.box.y + dy }, others, figure);
         to = { x: s.x - g.box.x, y: s.y - g.box.y };
         setGuides(s.guides);
       } else if (!g.box) to = { x: grid(dx, e.altKey), y: grid(dy, e.altKey) };
@@ -285,6 +304,14 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
       setSelected(
         figure.blocks
           .filter((b) => {
+            // A boundary has to be surrounded, or you could never select inside it.
+            if (b.kind === "group")
+              return (
+                b.x >= box.x &&
+                b.x + b.w <= box.x + box.w &&
+                b.y >= box.y &&
+                b.y + b.h <= box.y + box.h
+              );
             if (b.kind !== "arrow")
               return (
                 b.x < box.x + box.w && b.x + b.w > box.x && b.y < box.y + box.h && b.y + b.h > box.y
@@ -342,7 +369,10 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
               from: g.from,
               to: over ? over.id : { x: grid(p.x, false), y: grid(p.y, false) },
               color: "color" in from ? from.color : "cyan",
-              route: over && !straight ? "curve" : "straight",
+              // Keep to the style of the last arrow drawn, if there is one.
+              route:
+                figure.blocks.filter((b): b is Arrow => b.kind === "arrow").at(-1)?.route ??
+                (over && !straight ? "curve" : "straight"),
               // It sets off as the block it leaves has arrived.
               delay: from.in === "none" ? 0 : Math.round((from.delay + from.dur) * 10) / 10,
             },
@@ -392,7 +422,7 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
   /** Clicked rather than dragged: the middle, stepping along if that's taken. */
   const addCentred = (tile: Tile) => {
     const step = (figure.blocks.length % 6) * 20;
-    add(place(tile.make, { x: WIDTH / 2 + step, y: figure.height / 2 + step }, figure));
+    add(place(tile.make, { x: figure.width / 2 + step, y: figure.height / 2 + step }, figure));
   };
 
   /* ---- images ---- */
@@ -405,7 +435,7 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
       add(
         place(
           { kind: "image", w: 240, h: 160, color: "dim", src },
-          point ?? { x: WIDTH / 2, y: figure.height / 2 },
+          point ?? { x: figure.width / 2, y: figure.height / 2 },
           figure
         )
       );
@@ -451,6 +481,9 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
     } else if (mod && k === "d" && selected.length) {
       e.preventDefault();
       copy();
+    } else if (mod && k === "g" && selected.length) {
+      e.preventDefault();
+      group();
     } else if ((k === "delete" || k === "backspace") && selected.length) {
       e.preventDefault();
       drop();
@@ -459,7 +492,7 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
       const by = e.shiftKey ? 10 : 1;
       const dx = k === "arrowleft" ? -by : k === "arrowright" ? by : 0;
       const dy = k === "arrowup" ? -by : k === "arrowdown" ? by : 0;
-      change(moveBy(figure, selected, dx, dy), `nudge-${selected.join()}`);
+      change(moveBy(figure, withContents(figure, selected), dx, dy), `nudge-${selected.join()}`);
     } else if (k === " " && !(e.target as HTMLElement).closest("button")) {
       e.preventDefault();
       if (playing) stop();
@@ -467,9 +500,16 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
     }
   };
   const copy = () => {
-    const d = duplicate(figure, selected);
+    const d = duplicate(figure, withContents(figure, selected));
     change(d.figure);
     setSelected(d.ids);
+  };
+  const group = () => {
+    const g = wrapInGroup(figure, selected);
+    if (!g) return;
+    change(g.figure);
+    setSelected([g.id]);
+    focusMain();
   };
   const drop = () => {
     change(remove(figure, selected));
@@ -533,6 +573,15 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
         <button
           type="button"
           className="ed__btn"
+          disabled={!boundsOf(figure, selected)}
+          title="Draw a boundary round the selection (Cmd/Ctrl+G)"
+          onClick={group}
+        >
+          ⬚ Group
+        </button>
+        <button
+          type="button"
+          className="ed__btn"
           disabled={!selected.length}
           onClick={() => change(reorder(figure, selected, "front"))}
         >
@@ -569,8 +618,28 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
       </header>
 
       <aside className="fb__lib" aria-label="Blocks">
-        <p className="fb-hint">Drag a block onto the canvas, or click to add it.</p>
-        {LIBRARY.map((g) => (
+        <input
+          type="text"
+          className="fb__find"
+          placeholder="Find a block: queue, vpc, llm…"
+          aria-label="Find a block"
+          value={find}
+          onChange={(e) => setFind(e.target.value)}
+          onKeyDown={(e) => {
+            const first = found[0]?.tiles[0];
+            if (e.key === "Enter" && find.trim() && first) addCentred(first);
+            if (e.key === "Escape" && find) {
+              e.preventDefault();
+              setFind("");
+            }
+          }}
+        />
+        <p className="fb-hint">
+          {found.length
+            ? "Drag a block onto the canvas, or click to add it."
+            : "Nothing by that name. Try a Server and rename it."}
+        </p>
+        {found.map((g) => (
           <section key={g.name}>
             <h3>{g.name}</h3>
             <div className="fb-tiles">
@@ -629,7 +698,7 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
           <svg
             ref={overlay}
             className="fb__over"
-            viewBox={`0 0 ${WIDTH} ${figure.height}`}
+            viewBox={`0 0 ${figure.width} ${figure.height}`}
             role="application"
             aria-label="Canvas"
             tabIndex={0}
@@ -658,6 +727,30 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
                   />
                 ) : null;
               }
+              if (b.kind === "group") {
+                // Only its outline and title: the middle is for what's in it.
+                const t = groupTitle(b);
+                const props = {
+                  "data-on": on,
+                  "data-over": linkOver?.id === b.id && linkOver.id !== linkFrom?.id,
+                  onPointerDown: (e: PointerEvent) => onBlockDown(e, b),
+                  onDoubleClick: focusMain,
+                };
+                return (
+                  <g key={b.id}>
+                    <rect
+                      x={b.x}
+                      y={b.y}
+                      width={b.w}
+                      height={b.h}
+                      rx={10}
+                      className="fb-hit fb-hit--line"
+                      {...props}
+                    />
+                    <rect x={t.x} y={t.y} width={t.w} height={t.h} className="fb-hit" {...props} />
+                  </g>
+                );
+              }
               return (
                 <rect
                   key={b.id}
@@ -677,7 +770,7 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
               <path
                 key={`${g.axis}${g.at}`}
                 className="fb-guide"
-                d={g.axis === "x" ? `M${g.at} 0V${figure.height}` : `M0 ${g.at}H${WIDTH}`}
+                d={g.axis === "x" ? `M${g.at} 0V${figure.height}` : `M0 ${g.at}H${figure.width}`}
               />
             ))}
             {gesture?.kind === "marquee" ? (
@@ -780,6 +873,9 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
           figure={figure}
           block={only}
           many={picked.length}
+          onAlign={(how) => change(align(figure, selected, how))}
+          onSpread={(axis) => change(distribute(figure, selected, axis))}
+          onGroup={group}
           images={images}
           onFigure={(p, k) => change({ ...figure, ...p }, k)}
           onBlock={(p, k) => only && change(patch(figure, only.id, p), k)}

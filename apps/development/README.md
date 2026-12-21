@@ -25,7 +25,8 @@ JSON-LD all read.
 - **Full screen** (the default; toggled by stage controls, start menu, or `fullscreen` in the terminal): the monitor
   grows to fill the viewport, and the top control strip fades to the frame colour. It only fills the
   page; the browser's own full-screen mode is never used. Escape leaves. State lives in
-  `useFullscreen` / `CrtStage` (`packages/crt`); the transition is gated on
+  `useFullscreen` / `CrtStage` (`packages/crt`). `useFrameMorph` plays the change with transforms
+  only (one layout, never an animated size); it is gated on
   `:root[data-motion="off"]` and `prefers-reduced-motion`.
 - **Window snapping** (`Window` in `packages/ui`): drag a window against the left or right edge to
   fill that half, or the top to maximise; drag it off to restore it. Keyboard: Shift and an arrow

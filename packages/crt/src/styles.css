@@ -509,6 +509,20 @@
     opacity 200ms var(--ease-crt) 160ms,
     box-shadow 700ms var(--ease-crt) 500ms;
 }
+/* the whole dark screen, as a button that turns it back on */
+.crt-screen__wake {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: var(--crt-cursor-hand, pointer);
+}
+.crt-screen__wake:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -6px;
+}
 .crt-screen__content,
 .crt-screen__scanlines,
 .crt-screen__mask,

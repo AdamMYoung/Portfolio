@@ -13,9 +13,12 @@ const ESCAPE_OWNED = ".rd-window, [role='menu'], [role='dialog']";
  *
  * Escape exits unless the keypress belongs to a window or menu, which close
  * on it first; so a second Escape leaves full screen.
+ *
+ * Starting `initial`ly on only fills the viewport: browsers grant real full
+ * screen to a user gesture, never to a page load.
  */
-export function useFullscreen() {
-  const [fullscreen, setFullscreen] = useState(false);
+export function useFullscreen(initial = false) {
+  const [fullscreen, setFullscreen] = useState(initial);
 
   const enter = useCallback(() => {
     setFullscreen(true);

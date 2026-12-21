@@ -87,7 +87,7 @@ export function Desktop({ panels, children }: { panels: Panel[]; children: React
   const first = panels.find((p) => p.id === firstId);
   const segment = useSelectedLayoutSegment();
   const onBlog = segment === BLOG_ID;
-  const { fullscreen, toggle } = useFullscreen();
+  const { fullscreen, toggle } = useFullscreen(true);
 
   // Not one of ours: a 404, shown as a plain page.
   if (!first || segment === "/_not-found") return children;

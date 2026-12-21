@@ -18,7 +18,9 @@ const prefersReducedMotion = () =>
 
 /** The tube: plastic case, glass, scanlines, shadow-mask, TV static, flicker +
  *  hum bar, glass sheen, a power-on sweep on mount, and a working power button
- *  (bottom-right of the bezel) with the classic collapse-to-a-dot power-off. */
+ *  (bottom-right of the bezel) with the classic collapse-to-a-dot power-off.
+ *  While off, the screen itself is a button that turns it back on: in full
+ *  screen the bezel, and so the power button, isn't there. */
 export function CrtScreen({
   children,
   label = "Screen contents",
@@ -54,6 +56,21 @@ export function CrtScreen({
     });
   }, []);
 
+  // Turned off from inside the screen (the start menu): that focus is about to
+  // go inert, so hand it to the wake button, and back again on the way up.
+  const wakeRef = useRef<HTMLButtonElement>(null);
+  const contentRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!powered && !document.activeElement?.matches(".crt-power")) {
+      wakeRef.current?.focus({ preventScroll: true });
+    }
+  }, [powered]);
+  const wake = () => {
+    togglePower();
+    contentRef.current?.removeAttribute("inert");
+    contentRef.current?.focus({ preventScroll: true });
+  };
+
   const screenClass = [
     "crt-screen",
     booting && powered ? "crt-screen--booting" : "",
@@ -76,9 +93,10 @@ export function CrtScreen({
       <div className="crt-face--front">
         <div className={screenClass}>
           <section
+            ref={contentRef}
             className="crt-screen__content"
             aria-label={label}
-            aria-hidden={!powered || undefined}
+            inert={!powered}
             tabIndex={powered ? 0 : -1}
           >
             {children}
@@ -89,6 +107,15 @@ export function CrtScreen({
           <div className="crt-screen__flicker" aria-hidden="true" />
           <div className="crt-screen__sheen" aria-hidden="true" />
           <div className="crt-screen__off" aria-hidden="true" />
+          {powered ? null : (
+            <button
+              ref={wakeRef}
+              type="button"
+              className="crt-screen__wake"
+              aria-label="Turn the monitor on"
+              onClick={wake}
+            />
+          )}
         </div>
         <div className="crt-monitor__panel">
           <button

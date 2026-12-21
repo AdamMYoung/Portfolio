@@ -563,8 +563,9 @@
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  padding: 5px 8px;
+  padding: 3px 8px;
   font: inherit;
+  line-height: 1.4;
   text-align: left;
   text-decoration: none;
   color: inherit;
@@ -618,11 +619,11 @@
 }
 @media (hover: none), (pointer: coarse) {
   .rd-desktop .rd-menu {
-    min-width: 15rem;
+    min-width: 13rem;
     font-size: var(--text-sm);
   }
   .rd-menu__item {
-    min-height: 44px;
-    padding-inline: 12px;
+    min-height: 34px;
+    padding-inline: 10px;
   }
 }

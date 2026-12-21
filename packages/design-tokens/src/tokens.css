@@ -93,7 +93,9 @@
   --crt-scanline-opacity: 0.18;
   --crt-scanline-size: 3px;
   --crt-vignette: 0.55;
-  --crt-glow: 0 0 40px rgba(45, 226, 230, 0.25), 0 0 120px rgba(123, 47, 247, 0.2);
+  --glow-rgb: 45, 226, 230; /* the cyan glow, as r, g, b — themes retint it */
+  --accent-rgb: 255, 46, 151; /* the magenta glow */
+  --crt-glow: 0 0 40px rgba(var(--glow-rgb), 0.25), 0 0 120px rgba(123, 47, 247, 0.2);
   --crt-flicker-duration: 6s;
   --crt-static-opacity: 0.06;
 
@@ -116,7 +118,7 @@
 
   /* ---- Background synthwave grid ------------------------------- */
   --grid-color: rgba(89, 240, 255, 0.7);
-  --grid-glow: rgba(255, 46, 151, 0.45);
+  --grid-glow: rgba(var(--accent-rgb), 0.45);
   --grid-cell: 48px;
   --grid-speed: 6s;
   --grid-horizon: 44%;

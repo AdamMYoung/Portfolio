@@ -6,16 +6,19 @@ import { Clock } from "./Clock";
 import { useWindows } from "./WindowManager";
 
 type Props = {
+  /** Left-hand slot, before the brand — the start menu. */
+  start?: ReactNode;
   /** Right-hand tray slot — e.g. the motion toggle. */
   tray?: ReactNode;
   brand?: string;
 };
 
-export function Taskbar({ tray, brand = "AY//OS" }: Props) {
+export function Taskbar({ start, tray, brand = "AY//OS" }: Props) {
   const { stack, focusedId, focus, toggleMinimize } = useWindows();
 
   return (
     <nav className="rd-taskbar" aria-label="Open windows">
+      {start}
       <span className="rd-taskbar__brand">{brand}</span>
       <ul className="rd-taskbar__list">
         {stack.map((w) => {

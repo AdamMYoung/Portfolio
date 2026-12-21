@@ -1,3 +1,5 @@
+export * from "./themes";
+
 /**
  * JS mirror of the palette for consumers that can't read CSS custom properties
  * at the point of use (canvas / p5 sketches, generative colour maths).

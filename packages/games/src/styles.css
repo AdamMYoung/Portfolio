@@ -267,7 +267,7 @@
   stroke-width: 0.4;
 }
 .hx__arc {
-  stroke: rgba(255, 46, 151, 0.7);
+  stroke: rgba(var(--accent-rgb), 0.7);
   stroke-width: 0.5;
   stroke-dasharray: 2 1.5;
 }

@@ -1,5 +1,4 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { source, toMarkdown } from "../../markdown-source";
 import { PROJECTS } from "../../projects-panel";
 import { ROUTES } from "../../routes";
 import { SITE_URL } from "../../site";
@@ -14,21 +13,6 @@ export function generateStaticParams() {
 }
 
 const PAGES = new Set(["about", "careers", "contact"]);
-
-const source = (file: string) => readFile(path.join(process.cwd(), "content", file), "utf8");
-
-/** MDX → plain markdown: drop the meta export, flatten the bits of JSX
- *  careers.mdx uses (year line, stack list). */
-const toMarkdown = (mdx: string) =>
-  mdx
-    .replace(/^export const meta = \{[\s\S]*?\n\};\n/m, "")
-    .replace(/<p[^>]*>([\s\S]*?)<\/p>/g, "_$1_")
-    .replace(
-      /<ul[^>]*>([\s\S]*?)<\/ul>/g,
-      (_, items: string) =>
-        `Stack: ${[...items.matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1]).join(", ")}`
-    )
-    .trim();
 
 async function projects() {
   const items = await Promise.all(

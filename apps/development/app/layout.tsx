@@ -1,4 +1,5 @@
 import { motionHeadScript } from "@portfolio/crt/head";
+import { themeHeadScript } from "@portfolio/design-tokens";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, VT323 } from "next/font/google";
@@ -81,6 +82,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* Set data-motion before paint so the animated backdrop never flashes. */}
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static, self-authored guard script */}
         <script dangerouslySetInnerHTML={{ __html: motionHeadScript }} />
+        {/* Same for the saved colour theme. */}
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static, self-authored guard script */}
+        <script dangerouslySetInnerHTML={{ __html: themeHeadScript }} />
         <JsonLd />
       </head>
       <body>

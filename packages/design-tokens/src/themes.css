@@ -1,0 +1,124 @@
+/**
+ * Colour themes. Each one re-declares the *primitives* that tokens.css builds
+ * its semantic aliases from, on `:root[data-theme="…"]` — same element as the
+ * aliases, so they pick the override up. No `data-theme` (or "synthwave") is
+ * the default in tokens.css. List and switch them from @portfolio/design-tokens
+ * (`THEMES`, `setTheme`) — keep the ids in sync with src/themes.ts.
+ */
+
+:root[data-theme="amber"] {
+  --sw-void-900: #0a0500;
+  --sw-void-800: #130a00;
+  --sw-void-700: #1f1200;
+  --sw-void-600: #2c1b00;
+  --sw-cyan-200: #ffe3ad;
+  --sw-cyan-300: #ffc860;
+  --sw-cyan-400: #ffb000;
+  --sw-magenta-500: #ff7a1a;
+  --sw-magenta-400: #ff9a4d;
+  --sw-purple-500: #b85c00;
+  --sw-purple-400: #e08a1e;
+  --sw-sun-top: #ffb000;
+  --sw-sun-mid: #ff7a1a;
+  --sw-sun-low: #ffd166;
+  --color-screen: #140b00;
+  --color-phosphor-dim: #b98a3a;
+  --glow-rgb: 255, 176, 0;
+  --accent-rgb: 255, 122, 26;
+  --grid-color: rgba(255, 176, 0, 0.6);
+  --grid-glow: rgba(255, 122, 26, 0.4);
+}
+
+:root[data-theme="green"] {
+  --sw-void-900: #010a03;
+  --sw-void-800: #02130a;
+  --sw-void-700: #04200f;
+  --sw-void-600: #072f16;
+  --sw-cyan-200: #c9ffd8;
+  --sw-cyan-300: #7dff9f;
+  --sw-cyan-400: #33ff66;
+  --sw-magenta-500: #a6ff2e;
+  --sw-magenta-400: #c3ff6b;
+  --sw-purple-500: #0f8a3a;
+  --sw-purple-400: #2fbf62;
+  --sw-sun-top: #a6ff2e;
+  --sw-sun-mid: #33ff66;
+  --sw-sun-low: #c9ffd8;
+  --color-screen: #031a0a;
+  --color-phosphor-dim: #3fae63;
+  --glow-rgb: 51, 255, 102;
+  --accent-rgb: 166, 255, 46;
+  --grid-color: rgba(51, 255, 102, 0.6);
+  --grid-glow: rgba(166, 255, 46, 0.4);
+}
+
+:root[data-theme="ice"] {
+  --sw-void-900: #020812;
+  --sw-void-800: #061226;
+  --sw-void-700: #0b1c3a;
+  --sw-void-600: #112a52;
+  --sw-cyan-200: #d9ecff;
+  --sw-cyan-300: #8fc7ff;
+  --sw-cyan-400: #4aa8ff;
+  --sw-magenta-500: #8c7bff;
+  --sw-magenta-400: #aea2ff;
+  --sw-purple-500: #3d5afe;
+  --sw-purple-400: #7a8cff;
+  --sw-sun-top: #aea2ff;
+  --sw-sun-mid: #7ec8ff;
+  --sw-sun-low: #e3f4ff;
+  --color-screen: #07152a;
+  --color-phosphor-dim: #7aa6cf;
+  --glow-rgb: 74, 168, 255;
+  --accent-rgb: 140, 123, 255;
+  --grid-color: rgba(74, 168, 255, 0.6);
+  --grid-glow: rgba(140, 123, 255, 0.4);
+}
+
+:root[data-theme="mono"] {
+  --sw-void-900: #050505;
+  --sw-void-800: #0d0d0d;
+  --sw-void-700: #181818;
+  --sw-void-600: #242424;
+  --sw-cyan-200: #f2f2f2;
+  --sw-cyan-300: #d0d0d0;
+  --sw-cyan-400: #b0b0b0;
+  --sw-magenta-500: #ffffff;
+  --sw-magenta-400: #e6e6e6;
+  --sw-purple-500: #6a6a6a;
+  --sw-purple-400: #8c8c8c;
+  --sw-sun-top: #ffffff;
+  --sw-sun-mid: #c8c8c8;
+  --sw-sun-low: #8a8a8a;
+  --color-screen: #0a0a0a;
+  --color-phosphor-dim: #8a8a8a;
+  --glow-rgb: 200, 200, 200;
+  --accent-rgb: 255, 255, 255;
+  --grid-color: rgba(200, 200, 200, 0.5);
+  --grid-glow: rgba(255, 255, 255, 0.3);
+}
+
+/* Hidden: unlocked by the Konami code in the terminal. A salute to the one
+   Windows 3.1 theme everybody remembers. */
+:root[data-theme="hotdog"] {
+  --sw-void-900: #200000;
+  --sw-void-800: #330000;
+  --sw-void-700: #4a0000;
+  --sw-void-600: #660000;
+  --sw-cyan-200: #ffff9a;
+  --sw-cyan-300: #ffee33;
+  --sw-cyan-400: #ffe600;
+  --sw-magenta-500: #ff1a1a;
+  --sw-magenta-400: #ff5c5c;
+  --sw-purple-500: #cc0000;
+  --sw-purple-400: #ff4040;
+  --sw-sun-top: #ffe600;
+  --sw-sun-mid: #ff1a1a;
+  --sw-sun-low: #ffff9a;
+  --color-screen: #2a0000;
+  --color-phosphor-dim: #e0b000;
+  --glow-rgb: 255, 230, 0;
+  --accent-rgb: 255, 26, 26;
+  --grid-color: rgba(255, 230, 0, 0.6);
+  --grid-glow: rgba(255, 26, 26, 0.5);
+}

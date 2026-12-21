@@ -65,6 +65,7 @@ const ALL: Route[] = [
 export const ROUTES = ALL.filter((r) => r.id !== "jukebox" || JUKEBOX_ENABLED);
 
 export const pathOf = (id: string) => ROUTES.find((r) => r.id === id)?.path ?? "/";
+export const hasRoute = (id: string) => ROUTES.some((r) => r.id === id);
 export const routeOf = (path: string) => ROUTES.find((r) => r.path === path);
 
 /** Matches the `title.template` in app/layout.tsx — shallow URL changes don't

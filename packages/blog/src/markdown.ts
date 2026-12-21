@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
+import { figureAsText, parseFigure, renderFigure } from "./figure.ts";
 
 export type Heading = { depth: number; id: string; text: string };
 export type Rendered = { html: string; headings: Heading[] };
@@ -70,19 +71,55 @@ function rehypeBlog(headings: Heading[]) {
   return (tree: Root) => walk(tree);
 }
 
+/** ```figure fences → the drawn figure. With `mark`, each one also carries where
+ *  it came from in the source (`data-at="start-end"`), so the editor can open it.
+ *  With `asText`, its caption and description instead: for feed readers, which
+ *  have none of the CSS that draws it. */
+function rehypeFigures(mark: boolean, asText: boolean) {
+  const walk = (node: Root | Element) => {
+    node.children = (node.children as RootContent[]).map((child) => {
+      if (child.type !== "element") return child;
+      const code = child.tagName === "pre" ? child.children[0] : undefined;
+      const lang = code?.type === "element" ? code.properties.className : undefined;
+      if (!code || !Array.isArray(lang) || !lang.includes("language-figure")) {
+        walk(child);
+        return child;
+      }
+      const at = child.position;
+      const attrs = mark && at ? ` data-at="${at.start.offset}-${at.end.offset}"` : "";
+      const figure = parseFigure(textOf(code));
+      return {
+        type: "raw",
+        // Safe as raw HTML: figure.ts escapes every string it is given.
+        value: figure
+          ? asText
+            ? figureAsText(figure)
+            : renderFigure(figure, attrs)
+          : `<div class="fig fig--broken"${attrs}>This figure’s data is not valid.</div>`,
+      } as unknown as RootContent;
+    }) as Element["children"];
+  };
+  return (tree: Root) => walk(tree);
+}
+
 /** Markdown → HTML. GFM (tables, task lists, strikethrough, footnotes, autolinks),
  *  syntax highlighting and heading ids. Raw HTML in the source is dropped: posts
- *  are Markdown, and images/GIFs are plain `![alt](/blog/...)`. */
-export async function renderMarkdown(source: string): Promise<Rendered> {
+ *  are Markdown, images/GIFs are plain `![alt](/blog/...)`, and figures are data. */
+export async function renderMarkdown(
+  source: string,
+  { markFigures = false, figuresAsText = false } = {}
+): Promise<Rendered> {
   const headings: Heading[] = [];
   const file = await unified()
     .use(remarkParse)
     .use(remarkGfm)
     .use(remarkRehype)
     .use(rehypeSlug)
+    .use(() => rehypeFigures(markFigures, figuresAsText))
     .use(rehypeHighlight, { detect: false })
     .use(() => rehypeBlog(headings))
-    .use(rehypeStringify)
+    // Only our own figures get this far as raw HTML: remark-rehype dropped the source's.
+    .use(rehypeStringify, { allowDangerousHtml: true })
     .process(source);
   return { html: String(file), headings };
 }

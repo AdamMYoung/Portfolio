@@ -171,6 +171,9 @@ body {
   border-color: var(--sw-magenta-500);
   color: #fff;
 }
+.ed__btn--figure {
+  border-color: var(--sw-magenta-500);
+}
 .ed__btn--danger:hover {
   border-color: #ff5c5c;
   color: #ff9a9a;

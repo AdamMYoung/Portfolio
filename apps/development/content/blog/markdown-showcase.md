@@ -102,6 +102,41 @@ Put the file in `public/blog/<post-slug>/` (the editor does this when you drop o
 
 Always write alt text: it is what screen readers and search engines read.
 
+## Figures
+
+Charts, diagrams and small animations are built in the editor with the **Figure** button, and stored as data in a `figure` code block. They play when you scroll to them.
+
+```figure
+{
+  "height": 340,
+  "background": "grid",
+  "caption": "How a request reaches the database.",
+  "blocks": [
+    {"kind":"circle","id":"user","x":30,"y":115,"w":100,"h":100,"color":"violet","in":"pop","label":"User","icon":"🧑‍💻"},
+    {"kind":"box","id":"app","x":220,"y":125,"w":150,"h":80,"in":"pop","delay":0.6,"label":"Next.js","sub":"Server Components"},
+    {"kind":"cylinder","id":"cache","x":470,"y":30,"w":130,"h":96,"color":"pink","in":"pop","delay":1.2,"label":"Redis"},
+    {"kind":"cylinder","id":"db","x":470,"y":210,"w":130,"h":96,"color":"amber","in":"pop","delay":1.5,"label":"Postgres"},
+    {"kind":"arrow","id":"a1","color":"violet","delay":0.3,"from":"user","to":"app","flow":true},
+    {"kind":"arrow","id":"a2","color":"pink","delay":0.9,"from":"app","to":"cache","route":"curve","flow":true,"label":"hit"},
+    {"kind":"arrow","id":"a3","color":"amber","delay":1.2,"from":"app","to":"db","route":"curve","dashed":true,"label":"miss"}
+  ]
+}
+```
+
+A chart, with made-up numbers:
+
+```figure
+{
+  "height": 300,
+  "background": "panel",
+  "caption": "Made-up numbers: replace them with yours.",
+  "blocks": [
+    {"kind":"bar","id":"chart","x":24,"y":24,"w":410,"h":252,"dur":1.4,"title":"Page load","labels":["Home","Search","Route"],"series":[{"name":"Before","color":"cyan","values":[820,1240,960]},{"name":"After","color":"amber","values":[310,420,280]}],"unit":"ms"},
+    {"kind":"stat","id":"stat","x":460,"y":80,"w":156,"h":120,"color":"amber","in":"pop","delay":1.4,"value":"3×","label":"faster on average"}
+  ]
+}
+```
+
 ## Footnotes
 
 Footnotes are collected at the bottom of the post.[^1] They link back to where they were cited.[^note]

@@ -1,0 +1,392 @@
+/* Figures: the look and motion of the SVG that figure.ts draws. */
+:root {
+  /* One categorical set for every colour theme (a single-hue theme would make
+     two series indistinguishable). Order checked for colour-blind readers. */
+  --fig-cyan: #19a9ae;
+  --fig-amber: #c98f0a;
+  --fig-pink: #e0207f;
+  --fig-violet: #8a5cf5;
+  --fig-green: #3fa34d;
+  --fig-ink: var(--color-phosphor);
+  --fig-dim: var(--color-phosphor-dim);
+  --fig-surface: var(--sw-void-800);
+}
+
+.fig {
+  position: relative;
+  margin: var(--space-6) 0;
+}
+.fig__scroll {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+}
+.fig svg {
+  display: block;
+  width: 100%;
+  /* Phones scroll the figure sideways rather than shrink its text to nothing. */
+  min-width: 29rem;
+  height: auto;
+}
+.fig--panel .fig__scroll,
+.fig--grid .fig__scroll {
+  background: var(--fig-surface);
+  border: 1px solid rgba(var(--glow-rgb), 0.3);
+}
+.fig figcaption {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--color-phosphor-dim);
+}
+.fig__replay {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 4px 8px;
+  font: 600 var(--text-2xs) / 1.2 var(--font-mono);
+  color: var(--color-phosphor);
+  background: var(--sw-void-900);
+  border: 1px solid rgba(var(--glow-rgb), 0.4);
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  cursor: var(--crt-cursor-hand, pointer);
+}
+.fig:hover .fig__replay,
+.fig__replay:focus-visible {
+  opacity: 1;
+}
+/* No hover: always there, below the figure so it covers nothing. */
+@media (hover: none) {
+  .fig__replay {
+    position: static;
+    display: block;
+    min-height: 36px;
+    margin: var(--space-2) 0 0 auto;
+    opacity: 1;
+  }
+}
+:root[data-motion="off"] .fig__replay {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fig__replay {
+    display: none;
+  }
+}
+.fig--broken {
+  padding: var(--space-4);
+  border: 1px dashed var(--fig-pink);
+}
+
+/* ---- Paint ---- */
+.fig-t {
+  font-family: var(--font-mono);
+  fill: var(--fig-ink);
+  text-shadow: none;
+}
+.fig-t--dim {
+  fill: var(--fig-dim);
+}
+.fig-t--c {
+  fill: var(--c);
+}
+.fig-t--bold {
+  font-weight: 600;
+}
+.fig-t--title,
+.fig-t--stat,
+.fig-t--display {
+  font-family: var(--font-display);
+}
+.fig-t--title,
+.fig-t--stat {
+  fill: #fff;
+}
+.fig-t--stat {
+  filter: drop-shadow(0 0 8px var(--c));
+}
+.fig-t:is(.fig-t--on-cyan, .fig-t--on-amber, .fig-t--on-green, .fig-t--on-ink, .fig-t--on-dim) {
+  fill: #05010f;
+}
+.fig-t:is(.fig-t--on-pink, .fig-t--on-violet) {
+  fill: #fff;
+}
+.fig-fill {
+  fill: var(--c);
+}
+.fig-hit {
+  fill: transparent;
+}
+.fig-track {
+  fill: var(--c);
+  fill-opacity: 0.2;
+}
+.fig-line {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.fig-draw {
+  stroke-dasharray: 1;
+}
+.fig-dot {
+  fill: var(--c);
+  stroke: var(--fig-surface);
+  stroke-width: 2;
+}
+.fig-arc {
+  fill: none;
+  stroke: var(--c);
+}
+.fig-gridline,
+.fig-axis,
+.fig-backgrid {
+  fill: none;
+  stroke: var(--fig-dim);
+  stroke-width: 1;
+  stroke-opacity: 0.22;
+}
+.fig-axis {
+  stroke-opacity: 0.7;
+}
+.fig-backgrid {
+  stroke-opacity: 0.12;
+}
+.fig-shape {
+  fill: var(--fig-surface);
+  stroke: var(--c);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.fig-shape--soft {
+  fill: color-mix(in srgb, var(--c) 18%, var(--fig-surface));
+}
+.fig-shape--solid {
+  fill: var(--c);
+}
+.fig-win {
+  fill: color-mix(in srgb, var(--c) 8%, var(--fig-surface));
+  stroke: var(--c);
+  stroke-width: 1.5;
+}
+.fig-win--term {
+  fill: var(--sw-void-900);
+}
+.fig-win__bar {
+  fill: var(--rd-plastic-700);
+}
+.fig-win__url {
+  fill: var(--sw-void-900);
+}
+.fig-tag {
+  fill: var(--fig-surface);
+}
+.fig-packet {
+  fill: #fff;
+  filter: drop-shadow(0 0 4px var(--c));
+  opacity: 0;
+}
+
+/* ---- Motion ----
+ * `--d`/`--t` are each part's delay and duration. `--fig-t` lets the builder's
+ * timeline show any moment (paused, everything shifted back by that much).
+ * Every entrance only has a `from`, so with motion off a figure is simply
+ * finished. `data-fig` is set by <FigurePlayer>, which holds a figure at its
+ * first frame until it is scrolled into view; without JS it plays on load. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) {
+    .fig-a {
+      animation: fig-fade var(--t, 0.6s) var(--ease-crt) calc(var(--d, 0s) - var(--fig-t, 0s)) both;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .fig-rise {
+      animation-name: fig-rise;
+    }
+    .fig-drop {
+      animation-name: fig-drop;
+    }
+    .fig-left {
+      animation-name: fig-left;
+    }
+    .fig-right {
+      animation-name: fig-right;
+    }
+    .fig-pop {
+      animation-name: fig-pop;
+      animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+    .fig-draw {
+      animation-name: fig-draw;
+      animation-timing-function: ease-in-out;
+    }
+    .fig-sweep {
+      animation-name: fig-sweep;
+      /* Its own rotate() is about a point in the figure, not its box. */
+      transform-box: view-box;
+      transform-origin: 0 0;
+      animation-timing-function: linear;
+    }
+    .fig-grow-u {
+      animation-name: fig-grow-y;
+      transform-origin: bottom;
+    }
+    .fig-grow-d {
+      animation-name: fig-grow-y;
+      transform-origin: top;
+    }
+    .fig-grow-r {
+      animation-name: fig-grow-x;
+      transform-origin: left;
+    }
+    .fig-grow-l {
+      animation-name: fig-grow-x;
+      transform-origin: right;
+    }
+    .fig-type {
+      animation-name: fig-type;
+      animation-timing-function: steps(var(--n, 20));
+    }
+    .fig-loop {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: 2.4s ease-in-out calc(0s - var(--fig-t, 0s)) infinite;
+    }
+    .fig-loop--pulse {
+      animation-name: fig-pulse;
+    }
+    .fig-loop--float {
+      animation-name: fig-float;
+      animation-duration: 3.2s;
+    }
+    .fig-loop--wobble {
+      animation-name: fig-wobble;
+      animation-duration: 1.6s;
+    }
+    .fig-loop--spin {
+      animation-name: fig-spin;
+      animation-duration: 6s;
+      animation-timing-function: linear;
+    }
+    .fig-loop--blink {
+      animation-name: fig-blink;
+      animation-duration: 1.2s;
+      animation-timing-function: steps(1);
+    }
+    .fig-packet {
+      animation: fig-packet 2.1s linear calc(var(--d, 0s) - var(--fig-t, 0s)) infinite;
+    }
+    [data-fig="wait"] :is(.fig-a, .fig-loop, .fig-packet) {
+      animation-play-state: paused;
+    }
+    [data-fig="reset"] :is(.fig-a, .fig-loop, .fig-packet) {
+      animation: none;
+    }
+  }
+}
+@keyframes fig-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fig-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes fig-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+@keyframes fig-left {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+}
+@keyframes fig-right {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+}
+@keyframes fig-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes fig-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes fig-sweep {
+  from {
+    stroke-dasharray: 0 1;
+  }
+}
+@keyframes fig-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes fig-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes fig-type {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% 0 -20% 0);
+  }
+}
+@keyframes fig-pulse {
+  50% {
+    transform: scale(1.07);
+  }
+}
+@keyframes fig-float {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes fig-wobble {
+  25% {
+    transform: rotate(-4deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes fig-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes fig-blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+@keyframes fig-packet {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}

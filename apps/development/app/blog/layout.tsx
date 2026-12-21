@@ -1,4 +1,5 @@
 import "@portfolio/blog/styles.css";
+import { FigurePlayer } from "@portfolio/blog/figure-player";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -30,7 +31,10 @@ export default function BlogLayout({ children }: { children: ReactNode }) {
           <Link href="/blog">All posts</Link>
           <a href="/blog/feed.xml">RSS</a>
         </nav>
-        <div className="blog-main">{children}</div>
+        <div className="blog-main">
+          <FigurePlayer />
+          {children}
+        </div>
       </div>
     </div>
   );

@@ -17,7 +17,7 @@ export async function GET() {
   const items = await Promise.all(
     posts.map(async (p) => {
       const url = absolute(postPath(p.slug));
-      const { html } = await renderMarkdown(p.body);
+      const { html } = await renderMarkdown(p.body, { figuresAsText: true });
       return `    <item>
       <title>${esc(p.title)}</title>
       <link>${url}</link>

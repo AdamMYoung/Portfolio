@@ -1,3 +1,5 @@
+@import "./figure.css";
+
 /**
  * @portfolio/blog — the blog's chrome and prose. Namespace: blog-*.
  * Everything reads @portfolio/design-tokens, so a theme change (data-theme)

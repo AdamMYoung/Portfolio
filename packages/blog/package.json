@@ -11,6 +11,8 @@
     "./markdown": "./src/markdown.ts",
     "./posts": "./src/posts.ts",
     "./article": "./src/article.tsx",
+    "./figure": "./src/figure.ts",
+    "./figure-player": "./src/figure-player.tsx",
     "./styles.css": "./src/styles.css"
   },
   "scripts": {

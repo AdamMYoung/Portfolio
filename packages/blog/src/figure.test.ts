@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  type Arrow,
+  arrowShape,
+  type Figure,
+  formatNumber,
+  parseFigure,
+  readFigure,
+  renderFigure,
+  serializeFigure,
+  ticks,
+} from "./figure.ts";
+import { readingTime, renderMarkdown } from "./markdown.ts";
+
+const read = (v: unknown) => readFigure(v) as Figure;
+
+test("bad data is repaired or refused, never drawn as NaN", () => {
+  assert.equal(parseFigure("{ nope"), null);
+  assert.equal(parseFigure('{"blocks": 3}'), null);
+  const f = read({
+    height: "huge",
+    blocks: [
+      { kind: "bar", w: "x", labels: ["a", "b"], series: [{ values: [1, "z"] }] },
+      { kind: "bar", labels: [], series: [] },
+      { kind: "line", labels: ["one"], series: [{ values: [5] }] },
+      { kind: "line", labels: ["a", "b"], series: [{ values: [0, 0] }] },
+      { kind: "donut", labels: ["a"], series: [{ values: [0] }] },
+      { kind: "progress", labels: ["a"], series: [] },
+      { kind: "teapot" },
+      { kind: "arrow", from: "gone", to: "gone" },
+    ],
+  });
+  assert.equal(f.blocks.length, 7);
+  assert.equal(new Set(f.blocks.map((b) => b.id)).size, 7);
+  assert.doesNotMatch(renderFigure(f), /NaN|Infinity|undefined/);
+});
+
+test("text is escaped and images stay on this site", () => {
+  const html = renderFigure(
+    read({
+      caption: "<script>alert(1)</script>",
+      blocks: [
+        { kind: "box", label: '"><img onerror=x>' },
+        { kind: "image", src: "https://evil.example/x.png" },
+        { kind: "image", src: "/blog/a/../../x.png" },
+        { kind: "image", src: "/blog/a/ok.png" },
+        { kind: "box", color: "red;background:url(x)" },
+      ],
+    })
+  );
+  assert.doesNotMatch(html, /<script|<img|evil|\.\.|url\(/);
+  assert.match(html, /href="\/blog\/a\/ok\.png"/);
+});
+
+test("saving leaves defaults out and loses nothing", () => {
+  const f = read({ height: 300, blocks: [{ kind: "box", x: 10, y: 20, label: "Hi", delay: 1 }] });
+  const s = serializeFigure(f);
+  assert.doesNotMatch(s, /"loop"|"fill"/);
+  assert.deepEqual(parseFigure(s), f);
+});
+
+test("arrows meet the edge of what they point at, and vanish when it overlaps", () => {
+  const f = read({
+    blocks: [
+      { kind: "box", id: "a", x: 0, y: 0, w: 100, h: 50 },
+      { kind: "box", id: "b", x: 200, y: 0, w: 100, h: 50 },
+      { kind: "arrow", id: "x", from: "a", to: "b" },
+    ],
+  });
+  const g = arrowShape(f, f.blocks[2] as Arrow);
+  assert.deepEqual(
+    [g?.start, g?.end],
+    [
+      { x: 105, y: 25 },
+      { x: 195, y: 25 },
+    ]
+  );
+  for (const route of ["straight", "elbow", "curve"] as const) {
+    const near = { ...f, blocks: f.blocks.map((b) => (b.id === "b" ? { ...b, x: 50 } : b)) };
+    assert.equal(arrowShape(near, { ...(f.blocks[2] as Arrow), route }), null);
+  }
+});
+
+test("numbers and axes read cleanly", () => {
+  assert.equal(formatNumber(-1200, "£"), "-£1,200");
+  assert.equal(formatNumber(12500), "12.5k");
+  assert.equal(formatNumber(48, "ms"), "48ms");
+  assert.deepEqual(ticks(0, 34), [0, 10, 20, 30, 40]);
+  assert.deepEqual(ticks(0, 0.3), [0, 0.1, 0.2, 0.3]);
+});
+
+test("in a post: drawn, marked for the editor on request, broken ones reported", async () => {
+  const src = `Hi\n\n\`\`\`figure\n${serializeFigure(read({ blocks: [{ kind: "box", label: "Hello" }] }))}\n\`\`\`\n\n\`\`\`figure\nnope\n\`\`\`\n`;
+  const plain = (await renderMarkdown(src)).html;
+  assert.match(plain, /<figure class="fig fig--panel"><div/);
+  assert.match(plain, /fig--broken/);
+  assert.doesNotMatch(plain, /data-at/);
+  const feed = (await renderMarkdown(src, { figuresAsText: true })).html;
+  assert.match(feed, /<p><em>Hello\.<\/em><\/p>/);
+  assert.doesNotMatch(feed, /<svg/);
+  const at = /data-at="(\d+)-(\d+)"/.exec((await renderMarkdown(src, { markFigures: true })).html);
+  assert.ok(src.slice(Number(at?.[1]), Number(at?.[2])).startsWith("```figure"));
+  assert.equal(readingTime(src).words, 1);
+});

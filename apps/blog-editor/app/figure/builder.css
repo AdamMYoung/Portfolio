@@ -1,0 +1,553 @@
+/* Figure builder: a full-window dialog over the editor. The figure itself is
+   styled by @portfolio/blog; this is only the tools around it. */
+.fb {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--color-phosphor);
+  background: var(--sw-void-900);
+  font-size: var(--text-xs);
+}
+.fb[open] {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) minmax(7rem, 26%) / 15.5rem minmax(0, 1fr) 20rem;
+  grid-template-areas: "top top top" "lib stage inspect" "lib time inspect";
+}
+.fb h2 {
+  margin: 0 var(--space-3) 0 0;
+  font: 400 1.4rem / 1 var(--font-display);
+  color: #fff;
+}
+.fb h3 {
+  margin: var(--space-4) 0 var(--space-2);
+  font: 600 var(--text-2xs) / 1.2 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-phosphor-dim);
+}
+.fb-hint {
+  margin: 0;
+  font-size: var(--text-2xs);
+  color: var(--color-phosphor-dim);
+}
+.fb__top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  background: var(--rd-plastic-900);
+  border-bottom: 1px solid var(--rd-bevel-light);
+}
+.fb__sep {
+  width: 1px;
+  height: 1.2rem;
+  margin-inline: var(--space-2);
+  background: var(--rd-bevel-light);
+}
+
+/* ---- Blocks to drag in ---- */
+.fb__lib,
+.fb__inspect {
+  overflow-y: auto;
+  padding: var(--space-3);
+  background: var(--rd-plastic-900);
+}
+.fb__lib {
+  grid-area: lib;
+  border-right: 1px solid var(--rd-bevel-light);
+}
+.fb-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
+  gap: 6px;
+}
+.fb-tile {
+  display: grid;
+  gap: 4px;
+  padding: 5px;
+  font: var(--text-2xs) / 1.2 var(--font-mono);
+  color: var(--color-phosphor);
+  background: var(--rd-plastic-800);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.fb-tiles .fb-tile:hover {
+  border-color: var(--sw-cyan-400);
+}
+.fb-thumb {
+  display: grid;
+  place-items: center;
+  height: 3.6rem;
+  overflow: hidden;
+  background: var(--fig-surface);
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+.fb-thumb svg {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+.fb__ghost {
+  position: fixed;
+  z-index: 10;
+  width: 11rem;
+  translate: -50% -50%;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.fb__ghost[data-over="true"] {
+  opacity: 0.95;
+}
+.fb__ghost .fb-thumb {
+  height: 7rem;
+  background: none;
+}
+
+/* ---- Canvas ---- */
+.fb__stage {
+  grid-area: stage;
+  overflow: auto;
+  padding: var(--space-6);
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 16px 16px,
+    var(--sw-void-900);
+}
+.fb__stage[data-drop="true"] .fb__over {
+  outline: 2px dashed var(--sw-magenta-500);
+}
+.fb__canvas {
+  position: relative;
+  max-width: 52rem;
+  margin-inline: auto;
+}
+.fb__canvas .fig {
+  margin: 0;
+}
+.fb__canvas .fig--none .fig__scroll {
+  outline: 1px dashed var(--rd-bevel-light);
+}
+.fb__canvas .fig__scroll {
+  border-color: transparent;
+  border-width: 0;
+  overflow: visible;
+}
+.fb__canvas .fig svg {
+  min-width: 0;
+}
+.fb__over {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  touch-action: none;
+}
+.fb__over[data-hide="true"] > * {
+  visibility: hidden;
+}
+.fb-hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 1.5;
+  cursor: move;
+}
+.fb-hit:hover {
+  stroke: rgba(45, 226, 230, 0.6);
+}
+.fb-hit[data-on="true"] {
+  stroke: var(--sw-cyan-400);
+}
+.fb-hit[data-over="true"] {
+  stroke: var(--sw-magenta-500);
+  stroke-width: 3;
+}
+.fb-hit--line {
+  fill: none;
+  stroke-width: 16;
+  stroke-linecap: round;
+  pointer-events: stroke;
+}
+.fb-hit--line:hover {
+  stroke: rgba(45, 226, 230, 0.2);
+}
+.fb-hit--line[data-on="true"] {
+  stroke: rgba(45, 226, 230, 0.35);
+}
+.fb-handle {
+  fill: #fff;
+  stroke: var(--sw-void-900);
+}
+.fb-port {
+  fill: var(--sw-magenta-500);
+  stroke: #fff;
+  stroke-width: 1.5;
+  cursor: crosshair;
+}
+.fb-port:hover {
+  stroke-width: 4;
+}
+.fb-link {
+  fill: none;
+  stroke: var(--sw-magenta-500);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+}
+.fb-guide {
+  stroke: var(--sw-magenta-500);
+  stroke-width: 1;
+  pointer-events: none;
+}
+.fb-marquee {
+  fill: rgba(45, 226, 230, 0.12);
+  stroke: var(--sw-cyan-400);
+  pointer-events: none;
+}
+.fb__height {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  width: 4rem;
+  height: 8px;
+  translate: -50% 0;
+  background: var(--rd-bevel-light);
+  border-radius: 4px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.fb__height:hover {
+  background: var(--sw-cyan-400);
+}
+.fb__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  pointer-events: none;
+}
+.fb__empty p {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.fb__empty .fb-tiles {
+  grid-template-columns: repeat(3, 9rem);
+}
+.fb__empty .fb-tile {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* The canvas shows the finished figure, a paused moment, or the real thing. */
+.fig--still :is(.fig-a, .fig-loop, .fig-packet),
+.ed__preview .fig :is(.fig-a) {
+  animation: none !important;
+}
+.fig--scrub :is(.fig-a, .fig-loop, .fig-packet) {
+  animation-play-state: paused !important;
+}
+
+/* ---- Inspector ---- */
+.fb__inspect {
+  grid-area: inspect;
+  border-left: 1px solid var(--rd-bevel-light);
+}
+.fb__inspect > h3:first-child {
+  margin-top: 0;
+}
+.fb__inspect > * + * {
+  margin-top: var(--space-2);
+}
+.fb__inspect > h3:not(:first-child) {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rd-plastic-700);
+}
+.fb-field {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  color: var(--color-phosphor-dim);
+}
+.fb :is(input[type="text"], textarea, select) {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 7px;
+  font: var(--text-xs) / 1.4 var(--font-mono);
+  color: var(--color-phosphor);
+  background: var(--sw-void-900);
+  border: 1px solid var(--rd-bevel-light);
+  border-radius: var(--radius-sm);
+}
+.fb textarea {
+  resize: vertical;
+}
+.fb-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.fb-pair--4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+.fb-row {
+  display: flex;
+  align-items: end;
+  gap: var(--space-2);
+}
+.fb-row > .fb-field {
+  flex: 1;
+}
+.fb :is(.fb-choice, .fb-swatches) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.fb fieldset > legend {
+  padding: 0 0 3px;
+  color: var(--color-phosphor-dim);
+}
+.fb-choice button,
+.fb-emoji button {
+  padding: 4px 8px;
+  font: inherit;
+  color: var(--color-phosphor);
+  background: var(--rd-plastic-800);
+  border: 1px solid var(--rd-bevel-light);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.fb-choice button[aria-pressed="true"] {
+  color: #05010f;
+  background: var(--sw-cyan-400);
+  border-color: var(--sw-cyan-400);
+}
+.fb-swatches button {
+  width: 24px;
+  height: 24px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.fb-swatches button[aria-pressed="true"] {
+  border-color: var(--rd-plastic-900);
+  outline: 2px solid #fff;
+}
+.fb-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+.fb-emoji {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+}
+.fb-emoji button {
+  padding: 4px 0;
+  font-size: 1rem;
+}
+
+.fb-grid {
+  display: grid;
+  gap: var(--space-2);
+}
+.fb-grid table {
+  display: block;
+  width: 100%;
+  max-height: 17rem;
+  overflow: auto;
+  border-collapse: collapse;
+  border: 1px solid var(--rd-bevel-light);
+}
+.fb-grid :is(th, td) {
+  min-width: 3.6rem;
+  padding: 0;
+  text-align: left;
+  font-weight: 400;
+  border: 1px solid var(--rd-plastic-700);
+}
+.fb-grid :is(th, td):first-child {
+  min-width: 4.8rem;
+}
+.fb-grid :is(th, td):last-child {
+  min-width: 1.5rem;
+}
+.fb-grid th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 2px 4px;
+  color: var(--color-phosphor-dim);
+  background: var(--rd-plastic-800);
+}
+.fb-grid input[type="text"] {
+  padding: 4px 6px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.fb-grid input:focus-visible {
+  outline-offset: -2px;
+}
+.fb-grid__series {
+  display: flex;
+  align-items: center;
+  min-width: 5.2rem;
+}
+.fb-grid__dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.fb-grid__x {
+  padding: 2px 6px;
+  font: inherit;
+  color: var(--color-phosphor-dim);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.fb-grid__x:hover:not(:disabled) {
+  color: #ff9a9a;
+}
+.fb-grid__x:disabled {
+  opacity: 0.3;
+}
+
+/* ---- Timeline ---- */
+.fb-time {
+  grid-area: time;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--rd-plastic-900);
+  border-top: 1px solid var(--rd-bevel-light);
+}
+.fb-time__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+.fb-time__rows {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 var(--space-4) var(--space-2) var(--space-3);
+}
+.fb-time__row {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  align-items: center;
+  height: 24px;
+}
+.fb-time__row--ruler {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--rd-plastic-900);
+}
+.fb-time__row > button {
+  overflow: hidden;
+  padding: 2px 6px;
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.fb-time__row[data-on="true"] {
+  background: var(--rd-plastic-700);
+}
+.fb-time__ruler,
+.fb-time__track {
+  position: relative;
+  height: 100%;
+}
+.fb-time__ruler {
+  cursor: ew-resize;
+  touch-action: none;
+}
+.fb-time__ruler i {
+  position: absolute;
+  top: 5px;
+  padding-left: 3px;
+  font: var(--text-2xs) / 1 var(--font-mono);
+  color: var(--color-phosphor-dim);
+  border-left: 1px solid var(--rd-bevel-light);
+}
+.fb-time__ruler b {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 60rem;
+  background: var(--sw-magenta-500);
+  pointer-events: none;
+}
+.fb-time__rows {
+  overflow-x: clip;
+}
+.fb-time__track em {
+  line-height: 24px;
+  opacity: 0.5;
+}
+.fb-time__clip {
+  position: absolute;
+  top: 4px;
+  height: 16px;
+  min-width: 10px;
+  border-radius: 4px;
+  cursor: grab;
+  touch-action: none;
+}
+.fb-time__clip span {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.45);
+  border-radius: 0 4px 4px 0;
+  cursor: ew-resize;
+}
+
+/* ---- Figures in the editor's preview: click to edit ---- */
+.ed__preview .fig {
+  cursor: pointer;
+}
+.ed__preview .fig::after {
+  content: "✎ Edit figure";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 9px;
+  font: 600 var(--text-xs) / 1.2 var(--font-mono);
+  color: #fff;
+  background: var(--sw-magenta-500);
+  border-radius: var(--radius-sm);
+  opacity: 0;
+}
+.ed__preview .fig:is(:hover, :focus-within)::after {
+  opacity: 1;
+}

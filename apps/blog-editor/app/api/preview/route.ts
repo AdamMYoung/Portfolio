@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   const { body } = (await req.json().catch(() => ({}))) as { body?: unknown };
   if (typeof body !== "string") return json({ error: "bad request" }, 400);
   const [{ html }, { minutes, words }] = await Promise.all([
-    renderMarkdown(body),
+    renderMarkdown(body, { markFigures: true }),
     Promise.resolve(readingTime(body)),
   ]);
   return json({ html, readingMinutes: minutes, words });

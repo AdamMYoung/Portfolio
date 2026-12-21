@@ -21,6 +21,7 @@ just-published versions; pick an older release rather than bypassing it.
 - `packages/blog` (`@portfolio/blog`) — the blog's Markdown pipeline (unified: GFM,
   highlight, heading ids), frontmatter parser, post loader, `PostArticle` and `.blog-*`
   CSS. Shared by the blog and the editor so the editor's preview is exact. Classes: `blog-*`.
+  Figures (` ```figure ` JSON → animated SVG) are `figure.ts`/`figure.css`, classes `fig-*`.
 - `apps/blog-editor` — **local-only** post editor (`yarn blog:edit`, http://127.0.0.1:3100).
   Never deployed: it has no `build` script (so `turbo build` skips it), no Vercel config,
   and its dev script is `edit`, not `dev`, so `yarn dev` doesn't start it. Writes

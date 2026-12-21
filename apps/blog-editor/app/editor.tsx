@@ -1,6 +1,7 @@
 "use client";
 
 import { PostArticle } from "@portfolio/blog/article";
+import type { Figure } from "@portfolio/blog/figure";
 import type { PostMeta } from "@portfolio/blog/frontmatter";
 import {
   type ClipboardEvent,
@@ -11,6 +12,8 @@ import {
   useState,
 } from "react";
 import { altFromFilename, type Edit, insertBlock, prefixLines, slugify, wrap } from "@/lib/edit";
+import { figureAt, toFence } from "@/lib/figure-ops";
+import { FigureBuilder } from "./figure/builder";
 
 type ListItem = { slug: string; title: string; date: string; draft: boolean; problems: string[] };
 type Preview = { html: string; readingMinutes: number };
@@ -48,8 +51,15 @@ export function Editor() {
   const [preview, setPreview] = useState<Preview>({ html: "", readingMinutes: 1 });
   const [images, setImages] = useState<string[]>([]);
   const [dropping, setDropping] = useState(false);
+  /** The figure being built: a new one, or the block at `range` in the source. */
+  const [building, setBuilding] = useState<{
+    figure: Figure | null;
+    range: [number, number] | null;
+  } | null>(null);
 
   const area = useRef<HTMLTextAreaElement>(null);
+  /** Has the cursor been put anywhere in this post yet? If not, add at the end. */
+  const placed = useRef(false);
   const bodyFile = useRef<HTMLInputElement>(null);
   const coverFile = useRef<HTMLInputElement>(null);
 
@@ -145,6 +155,7 @@ export function Editor() {
   const newPost = () => {
     if (!confirmDiscard()) return;
     slugTouched.current = false;
+    placed.current = false;
     setSlug("");
     setIsNew(true);
     setTitle("");
@@ -165,6 +176,7 @@ export function Editor() {
     if (!r.ok) return say("Couldn't open that post.", true);
     const d = (await r.json()) as { meta: PostMeta; body: string };
     slugTouched.current = true;
+    placed.current = false;
     setSlug(s);
     setIsNew(false);
     setTitle(d.meta.title);
@@ -195,7 +207,11 @@ export function Editor() {
   const applyEdit = (fn: (text: string, start: number, end: number) => Edit) => {
     const ta = area.current;
     if (!ta) return;
-    const e = fn(body, ta.selectionStart, ta.selectionEnd);
+    const [from, to] = placed.current
+      ? [ta.selectionStart, ta.selectionEnd]
+      : [body.trimEnd().length, body.length];
+    placed.current = true;
+    const e = fn(body, from, to);
     setBody(e.text);
     touch();
     requestAnimationFrame(() => {
@@ -347,6 +363,45 @@ export function Editor() {
       refreshImages(s);
     } catch (e) {
       say((e as Error).message, true);
+    }
+  };
+
+  /* ---- figures ----------------------------------------------------- */
+  /** Opens the builder on the figure at `pos` in the source, or a new one. */
+  const openFigure = (pos: number) => {
+    const found = figureAt(body, pos);
+    if (found && !found.figure)
+      return say("That figure's data isn't valid JSON. Fix it in the source, or delete it.", true);
+    setBuilding({ figure: found?.figure ?? null, range: found ? [found.start, found.end] : null });
+  };
+  const insertFigure = (f: Figure) => {
+    const range = building?.range;
+    setBuilding(null);
+    applyEdit((t, s, e) =>
+      range
+        ? {
+            text: t.slice(0, range[0]) + toFence(f) + t.slice(range[1]),
+            start: range[0],
+            end: range[0],
+          }
+        : insertBlock(t, s, e, toFence(f))
+    );
+    say(
+      range
+        ? "Figure updated. Save the post to keep it."
+        : "Figure added. Save the post to keep it."
+    );
+  };
+  const uploadForFigure = async (file: File) => {
+    const s = ensureSlug();
+    if (!s) return null;
+    try {
+      const { url } = await upload(file, s);
+      refreshImages(s);
+      return url;
+    } catch (e) {
+      say((e as Error).message, true);
+      return null;
     }
   };
 
@@ -536,6 +591,14 @@ export function Editor() {
           >
             🖼 Image / GIF
           </button>
+          <button
+            type="button"
+            className="ed__btn ed__btn--figure"
+            title="Build a chart, diagram or illustration. With the cursor in a figure, edits it."
+            onClick={() => openFigure(placed.current ? (area.current?.selectionStart ?? 0) : -1)}
+          >
+            📊 Figure
+          </button>
           <input
             ref={bodyFile}
             type="file"
@@ -576,6 +639,9 @@ export function Editor() {
               setBody(e.target.value);
               touch();
             }}
+            onFocus={() => {
+              placed.current = true;
+            }}
             onDragOver={(e) => {
               e.preventDefault();
               setDropping(true);
@@ -586,10 +652,16 @@ export function Editor() {
           />
           <div className="ed__preview">
             <p className="ed__preview-label">Preview: exactly how the post will look</p>
-            {/* biome-ignore lint/a11y/useKeyWithClickEvents: only stops links navigating the editor away */}
             <div
               className="blog-surface"
+              onKeyDown={(e) => {
+                const fig = (e.target as HTMLElement).closest<HTMLElement>(".fig");
+                if (e.key === "Enter" && fig?.dataset.at)
+                  openFigure(Number(fig.dataset.at.split("-")[0]));
+              }}
               onClick={(e) => {
+                const fig = (e.target as HTMLElement).closest<HTMLElement>(".fig");
+                if (fig?.dataset.at) return openFigure(Number(fig.dataset.at.split("-")[0]));
                 const a = (e.target as HTMLElement).closest("a");
                 const href = a?.getAttribute("href") ?? "";
                 if (a && !href.startsWith("#") && a.target !== "_blank") e.preventDefault();
@@ -608,6 +680,16 @@ export function Editor() {
           </div>
         </div>
       </div>
+
+      {building ? (
+        <FigureBuilder
+          initial={building.figure}
+          images={images}
+          onUpload={uploadForFigure}
+          onDone={insertFigure}
+          onClose={() => setBuilding(null)}
+        />
+      ) : null}
     </div>
   );
 }

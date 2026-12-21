@@ -16,8 +16,10 @@ import {
   type DragEvent,
   type KeyboardEvent,
   type PointerEvent,
+  type Ref,
   useCallback,
   useEffect,
+  useImperativeHandle,
   useMemo,
   useReducer,
   useRef,
@@ -136,8 +138,14 @@ const CURSOR = (hx: number, hy: number) =>
 const grid = (n: number, fine: boolean) => (fine ? Math.round(n) : Math.round(n / 10) * 10);
 let gestures = 0;
 
+/** For driving the canvas from outside (see agent-tools.ts). */
+export type BuilderHandle = { figure: () => Figure; show: (f: Figure) => void };
+
 type Props = {
+  ref?: Ref<BuilderHandle>;
   initial: Figure | null;
+  /** `initial` is new work, not something already safe in the post. */
+  unsaved?: boolean;
   /** Existing images for this post, and how to add one. */
   images: string[];
   onUpload: (file: File) => Promise<string | null>;
@@ -145,7 +153,15 @@ type Props = {
   onClose: () => void;
 };
 
-export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Props) {
+export function FigureBuilder({
+  ref,
+  initial,
+  unsaved = false,
+  images,
+  onUpload,
+  onDone,
+  onClose,
+}: Props) {
   const [h, dispatch] = useReducer(reduce, { past: [], now: initial ?? EMPTY, next: [], key: "" });
   const figure = h.now;
   const [selected, setSelected] = useState<string[]>([]);
@@ -167,7 +183,7 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
 
   const picked = figure.blocks.filter((b) => selected.includes(b.id));
   const only = picked.length === 1 ? (picked[0] as Block) : null;
-  const dirty = h.past.length > 0;
+  const dirty = unsaved || h.past.length > 0;
 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
@@ -177,6 +193,18 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
     dispatch({ do: "set", figure: next, key });
     setPlaying(0);
   }, []);
+  useImperativeHandle(
+    ref,
+    () => ({
+      figure: () => figure,
+      show: (f) => {
+        change(f);
+        setSelected((s) => s.filter((id) => f.blocks.some((b) => b.id === id)));
+        setTime(null);
+      },
+    }),
+    [figure, change]
+  );
   const add = (b: Block, f = figure) => {
     change(insert(f, b));
     setSelected([b.id]);
@@ -613,7 +641,7 @@ export function FigureBuilder({ initial, images, onUpload, onDone, onClose }: Pr
           disabled={!figure.blocks.length}
           onClick={done}
         >
-          {initial ? "Update figure" : "Insert in post"}
+          {initial && !unsaved ? "Update figure" : "Insert in post"}
         </button>
       </header>
 

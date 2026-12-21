@@ -26,6 +26,8 @@ just-published versions; pick an older release rather than bypassing it.
   Never deployed: it has no `build` script (so `turbo build` skips it), no Vercel config,
   and its dev script is `edit`, not `dev`, so `yarn dev` doesn't start it. Writes
   `apps/development/content/blog/*.md` and `public/blog/<slug>/*`.
+  To draw a figure for a post, use its WebMCP tools through the `blog-editor-browser` MCP server
+  (`.mcp.json`): start the editor, open it, `list_webmcp_tools`, call `figure_guide` first.
 
 ## Conventions
 

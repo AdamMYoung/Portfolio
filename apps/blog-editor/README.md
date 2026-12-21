@@ -38,3 +38,28 @@ yarn blog:edit      # http://127.0.0.1:3100
   post exists, because image paths use it. Untick **Draft** to publish; commit and push as usual.
 
 `yarn workspace blog-editor test` runs the toolbar edit helpers' tests.
+
+## Let Claude draw the figures (WebMCP)
+
+The editor registers its figure tools with the browser through
+[WebMCP](https://developer.chrome.com/docs/ai/webmcp), so Claude Code can draw on the builder's
+canvas while you watch:
+
+1. `yarn blog:edit`
+2. Run `claude` in the repo root and approve the `blog-editor-browser` server from `.mcp.json`.
+3. Ask, for example: "Open http://127.0.0.1:3100 and use its WebMCP tools to draw how a request
+   gets from the CDN to Postgres, then insert it."
+
+Claude opens its own Chrome window (150 or later), with its own profile. The sidebar says
+"7 figure tools ready for an agent" when the tools are there: `figure_guide`, `read_post`,
+`draw_figure`, `edit_figure`, `read_figure`, `open_figure`, `insert_figure`.
+
+- Nothing is written to disk by the tools: you check the preview and press Save, **in Claude's
+  window**. Every change can be undone in the builder until the figure is inserted.
+- `draw_figure` and `edit_figure` answer with `problems` (overlaps, arrows through blocks, cut-off
+  text), because an agent can't see what it placed. The checks are in `lib/figure-agent.ts`, the
+  tools in `app/figure/agent-tools.ts`.
+- `chrome-devtools-mcp` is pinned to 1.16.0. 1.17.0 finds tools by an id that only Chrome 159 and
+  later sends: on anything older it lists one tool of the seven and can't call it.
+- WebMCP is experimental and off in an ordinary Chrome window, where the editor works as usual
+  without it. Claude in Chrome (`/chrome`) doesn't discover WebMCP tools yet.

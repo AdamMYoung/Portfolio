@@ -22,18 +22,19 @@ export type Point = { x: number; y: number };
 const FENCE = "```";
 export const toFence = (f: Figure) => `${FENCE}figure\n${serializeFigure(f)}\n${FENCE}`;
 
+type Found = { start: number; end: number; figure: Figure | null };
+
+/** Every ```figure block in the source, in order. */
+export const figuresIn = (text: string): Found[] =>
+  [...text.matchAll(/^```figure[^\n]*\n([\s\S]*?)^```[^\S\n]*$/gm)].map((m) => ({
+    start: m.index,
+    end: m.index + m[0].length,
+    figure: parseFigure(m[1] ?? ""),
+  }));
+
 /** The ```figure block the cursor is in, if any. */
-export function figureAt(
-  text: string,
-  pos: number
-): { start: number; end: number; figure: Figure | null } | null {
-  for (const m of text.matchAll(/^```figure[^\n]*\n([\s\S]*?)^```[^\S\n]*$/gm)) {
-    const start = m.index;
-    const end = start + m[0].length;
-    if (pos >= start && pos <= end) return { start, end, figure: parseFigure(m[1] ?? "") };
-  }
-  return null;
-}
+export const figureAt = (text: string, pos: number): Found | null =>
+  figuresIn(text).find((x) => pos >= x.start && pos <= x.end) ?? null;
 
 export const patch = (f: Figure, id: string, p: Partial<Block>): Figure => ({
   ...f,

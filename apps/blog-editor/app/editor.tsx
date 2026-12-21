@@ -12,8 +12,9 @@ import {
   useState,
 } from "react";
 import { altFromFilename, type Edit, insertBlock, prefixLines, slugify, wrap } from "@/lib/edit";
-import { figureAt, toFence } from "@/lib/figure-ops";
-import { FigureBuilder } from "./figure/builder";
+import { figureAt, figuresIn, toFence } from "@/lib/figure-ops";
+import { useAgentTools } from "./figure/agent-tools";
+import { type BuilderHandle, FigureBuilder } from "./figure/builder";
 
 type ListItem = { slug: string; title: string; date: string; draft: boolean; problems: string[] };
 type Preview = { html: string; readingMinutes: number };
@@ -55,7 +56,9 @@ export function Editor() {
   const [building, setBuilding] = useState<{
     figure: Figure | null;
     range: [number, number] | null;
+    unsaved?: boolean;
   } | null>(null);
+  const builder = useRef<BuilderHandle>(null);
 
   const area = useRef<HTMLTextAreaElement>(null);
   /** Has the cursor been put anywhere in this post yet? If not, add at the end. */
@@ -392,6 +395,35 @@ export function Editor() {
         : "Figure added. Save the post to keep it."
     );
   };
+  const canvasReady = async () => {
+    for (let i = 0; i < 40 && !builder.current; i++) await new Promise((ok) => setTimeout(ok, 25));
+    if (!builder.current) throw new Error("The figure builder didn't open.");
+  };
+  const agentTools = useAgentTools({
+    post: () => ({
+      slug,
+      title,
+      markdown: body,
+      figures: figuresIn(body).flatMap((x) => (x.figure ? [x.figure] : [])),
+    }),
+    canvas: () => builder.current?.figure() ?? null,
+    show: async (f) => {
+      if (builder.current) builder.current.show(f);
+      else setBuilding({ figure: f, range: null, unsaved: true });
+      await canvasReady();
+      // Let it be painted, so a screenshot straight after shows it.
+      await new Promise((ok) => setTimeout(ok, 50));
+    },
+    open: async (index) => {
+      const x = figuresIn(body).filter((y) => y.figure)[index];
+      if (x) setBuilding({ figure: x.figure, range: [x.start, x.end] });
+      await canvasReady();
+    },
+    insert: () => {
+      const f = builder.current?.figure();
+      if (f) insertFigure(f);
+    },
+  });
   const uploadForFigure = async (file: File) => {
     const s = ensureSlug();
     if (!s) return null;
@@ -442,6 +474,9 @@ export function Editor() {
       <aside className="ed__side">
         <h1 className="ed__brand">Blog editor</h1>
         <p className="ed__sub">Local only. Writes to apps/development.</p>
+        {agentTools ? (
+          <p className="ed__sub">🤖 {agentTools} figure tools ready for an agent</p>
+        ) : null}
         <button type="button" className="ed__btn ed__btn--primary" onClick={newPost}>
           + New post
         </button>
@@ -683,7 +718,9 @@ export function Editor() {
 
       {building ? (
         <FigureBuilder
+          ref={builder}
           initial={building.figure}
+          unsaved={building.unsaved}
           images={images}
           onUpload={uploadForFigure}
           onDone={insertFigure}

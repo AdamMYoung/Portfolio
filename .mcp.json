@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "blog-editor-browser": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@1.16.0",
+        "--categoryExperimentalWebmcp",
+        "--chromeArg=--enable-features=WebMCP",
+        "--no-usage-statistics"
+      ]
+    }
+  }
+}

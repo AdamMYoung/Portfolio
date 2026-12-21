@@ -16,12 +16,14 @@
   place-items: center;
   min-height: 100dvh;
   width: 100%;
-  /* Vertical room the stage can actually lay out in: the viewport minus
-     whatever a fixed overlay (the cookie banner) is covering at the bottom.
-     `--cookies-h` is published by the banner; 0 once it's dismissed. */
-  --stage-h: calc(100dvh - var(--cookies-h, 0px));
+  /* Vertical room the stage lays out in. The cookie banner is an overlay and
+     takes none of it. */
+  --stage-h: 100dvh;
+  /* Height of the strip along the top that holds the stage controls; in full
+     screen it becomes a bar the colour of the monitor frame. */
+  --crt-bar-h: 2.75rem;
   padding: clamp(1rem, 4vmin, 4rem);
-  padding-bottom: calc(clamp(3rem, 9vmin, 7rem) + var(--cookies-h, 0px));
+  padding-bottom: clamp(3rem, 9vmin, 7rem);
   overflow: hidden;
   background: var(--color-bg);
   /* Static perspective — the vanishing point never moves, so panning the
@@ -42,7 +44,7 @@
   perspective: 520px;
   background: radial-gradient(
     120% 75% at 50% var(--grid-horizon),
-    rgba(255, 46, 151, 0.22) 0%,
+    rgba(var(--accent-rgb), 0.22) 0%,
     var(--sw-void-700) 26%,
     var(--sw-void-800) 55%,
     var(--sw-void-900) 100%
@@ -133,7 +135,7 @@
   );
   box-shadow:
     0 0 12px 2px var(--sw-cyan-300),
-    0 0 40px 8px rgba(255, 46, 151, 0.5);
+    0 0 40px 8px rgba(var(--accent-rgb), 0.5);
 }
 
 /* The floor grid. Scrolled with a `transform: translateY` loop of exactly one
@@ -218,9 +220,12 @@
 .crt-monitor {
   position: relative;
   z-index: var(--z-stage);
-  width: min(78vw, 820px);
-  max-height: calc(var(--stage-h) * 0.78);
-  aspect-ratio: 4 / 3;
+  /* Explicit width AND height (not aspect-ratio) so full screen can animate
+     between two lengths. Width is the 4:3 size; height is that, capped to the
+     viewport. */
+  --mon-w: min(78vw, 820px);
+  width: var(--mon-w);
+  height: min(calc(var(--mon-w) * 0.75), calc(var(--stage-h) * 0.78));
   transform-style: preserve-3d;
   transform-origin: 50% 50% calc(var(--crt-depth) * -0.5);
   transform: translate3d(calc(var(--pan-x) * 24px), calc(var(--pan-y) * 18px), 0)
@@ -237,12 +242,10 @@
      room for a pointer-hover effect that never plays. */
   .crt-stage {
     padding: clamp(0.75rem, 4vw, 1.5rem);
-    padding-bottom: calc(clamp(0.75rem, 4vw, 1.5rem) + var(--cookies-h, 0px));
   }
   .crt-monitor {
-    width: min(94vw, calc(var(--stage-h) * 0.88 * 0.75));
-    max-height: calc(var(--stage-h) * 0.88);
-    aspect-ratio: 3 / 4;
+    --mon-w: min(94vw, calc(var(--stage-h) * 0.88 * 0.75));
+    height: min(calc(var(--mon-w) * 4 / 3), calc(var(--stage-h) * 0.88));
     --crt-depth: 60px;
     /* Shared with the `.crt-screen` inset override and `.crt-monitor__panel`
        below, so the bottom bezel band and the row centred inside it always
@@ -578,7 +581,7 @@
   line-height: 1.6;
   text-shadow:
     0 0 1px currentColor,
-    0 0 6px rgba(45, 226, 230, 0.35);
+    0 0 6px rgba(var(--glow-rgb), 0.35);
   scrollbar-color: var(--sw-cyan-400) transparent;
   scrollbar-width: thin;
 }
@@ -751,7 +754,7 @@
 }
 .crt-screen__content a:hover {
   color: #fff;
-  background: rgba(45, 226, 230, 0.15);
+  background: rgba(var(--glow-rgb), 0.15);
 }
 .crt-screen__content ul {
   padding-left: 1.4em;
@@ -762,20 +765,20 @@
 }
 .crt-screen__content code {
   font-family: var(--font-mono);
-  background: rgba(45, 226, 230, 0.12);
+  background: rgba(var(--glow-rgb), 0.12);
   padding: 0.1em 0.35em;
   border-radius: var(--radius-sm);
 }
 .crt-screen__content pre {
   background: rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(45, 226, 230, 0.25);
+  border: 1px solid rgba(var(--glow-rgb), 0.25);
   padding: var(--space-3);
   border-radius: var(--radius-md);
   overflow-x: auto;
 }
 .crt-screen__content hr {
   border: 0;
-  border-top: 1px dashed rgba(45, 226, 230, 0.35);
+  border-top: 1px dashed rgba(var(--glow-rgb), 0.35);
   margin-block: var(--space-6);
 }
 .crt-screen__content blockquote {
@@ -789,11 +792,23 @@
  * ------------------------------------------------------------------ */
 .crt-stage__controls {
   position: absolute;
-  top: clamp(0.75rem, 3vmin, 1.75rem);
-  right: clamp(0.75rem, 3vmin, 1.75rem);
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: var(--z-overlay);
   display: flex;
+  align-items: center;
+  justify-content: flex-end;
   gap: var(--space-2);
+  height: var(--crt-bar-h);
+  padding-inline: clamp(0.75rem, 3vmin, 1.75rem);
+  /* Transparent over the backdrop; fades to the frame colour in full screen. */
+  background-color: color-mix(in srgb, var(--rd-plastic-900) 0%, transparent);
+  /* The empty bar must not swallow the pointer the tilt rig is tracking. */
+  pointer-events: none;
+}
+.crt-stage__controls > * {
+  pointer-events: auto;
 }
 
 .crt-motion-toggle {
@@ -806,7 +821,7 @@
   text-transform: uppercase;
   color: var(--sw-cyan-200);
   background: rgba(5, 1, 15, 0.82);
-  border: 1px solid rgba(45, 226, 230, 0.4);
+  border: 1px solid rgba(var(--glow-rgb), 0.4);
   border-radius: var(--radius-sm);
   cursor: var(--crt-cursor-hand, pointer);
 }
@@ -841,6 +856,76 @@
 }
 .crt-motion-toggle[data-on="true"] .crt-motion-toggle__thumb {
   transform: translateX(14px);
+}
+
+/* ------------------------------------------------------------------ *
+ * Full screen — the monitor grows to the viewport, the bezel falls away
+ * and the top bar takes the frame's colour. `data-fs` is on .crt-stage;
+ * `data-fs-anim` is present only while the change plays.
+ * ------------------------------------------------------------------ */
+.crt-stage[data-fs="on"] {
+  padding: 0;
+  perspective: none;
+}
+.crt-stage[data-fs="on"] .crt-monitor {
+  --mon-w: 100vw;
+  width: 100vw;
+  height: 100dvh;
+  max-height: none;
+  transform: none;
+}
+.crt-stage[data-fs="on"] .crt-face--front {
+  border-radius: 0;
+  box-shadow: none;
+}
+.crt-stage[data-fs="on"] .crt-screen {
+  inset: var(--crt-bar-h) 0 0 0;
+  border-radius: 0;
+}
+.crt-stage[data-fs="on"] .crt-monitor__panel,
+.crt-stage[data-fs="on"] .crt-monitor__stand,
+.crt-stage[data-fs="on"] .crt-monitor__shadow {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.crt-stage[data-fs="on"] .crt-stage__controls {
+  pointer-events: auto;
+  background-color: var(--rd-plastic-900);
+  box-shadow: inset 0 -1px 0 var(--rd-bevel-light);
+}
+@media (max-width: 640px) {
+  .crt-stage[data-fs="on"] .crt-screen {
+    inset: var(--crt-bar-h) 0 0 0;
+  }
+}
+
+/* Only while it plays, and only with motion on: both the OS setting and the
+   in-app toggle (otherwise it just snaps). */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .crt-stage[data-fs-anim] {
+    transition: padding 600ms var(--ease-crt);
+  }
+  :root:not([data-motion="off"]) .crt-stage[data-fs-anim] .crt-monitor {
+    transition:
+      width 600ms var(--ease-crt),
+      height 600ms var(--ease-crt),
+      transform 600ms var(--ease-crt);
+  }
+  :root:not([data-motion="off"]) .crt-stage[data-fs-anim] .crt-face--front,
+  :root:not([data-motion="off"]) .crt-stage[data-fs-anim] .crt-screen {
+    transition:
+      inset 600ms var(--ease-crt),
+      border-radius 600ms var(--ease-crt);
+  }
+  :root:not([data-motion="off"]) .crt-stage[data-fs-anim] .crt-stage__controls {
+    transition: background-color 600ms var(--ease-crt);
+  }
+  :root:not([data-motion="off"]) .crt-stage[data-fs-anim] :is(.crt-monitor__panel, .crt-monitor__stand, .crt-monitor__shadow) {
+    transition:
+      opacity 300ms var(--ease-crt),
+      visibility 0s linear 300ms;
+  }
 }
 
 /* ------------------------------------------------------------------ *

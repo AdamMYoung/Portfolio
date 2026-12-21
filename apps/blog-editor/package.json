@@ -1,0 +1,26 @@
+{
+  "name": "blog-editor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "edit": "next dev -H 127.0.0.1 -p 3100",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "test": "node --test lib/*.test.ts"
+  },
+  "dependencies": {
+    "@portfolio/blog": "*",
+    "@portfolio/design-tokens": "*",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tsconfig": "*",
+    "typescript": "^7.0.2"
+  }
+}

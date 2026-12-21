@@ -18,6 +18,13 @@ just-published versions; pick an older release rather than bypassing it.
 - `packages/crt` (`@portfolio/crt`) — CSS-only CRT + synthwave stage.
 - `packages/ui` (`@portfolio/ui`) — retro window manager / desktop kit.
 - `packages/games` (`@portfolio/games`) — PixiJS easter eggs, one lazy module each.
+- `packages/blog` (`@portfolio/blog`) — the blog's Markdown pipeline (unified: GFM,
+  highlight, heading ids), frontmatter parser, post loader, `PostArticle` and `.blog-*`
+  CSS. Shared by the blog and the editor so the editor's preview is exact. Classes: `blog-*`.
+- `apps/blog-editor` — **local-only** post editor (`yarn blog:edit`, http://127.0.0.1:3100).
+  Never deployed: it has no `build` script (so `turbo build` skips it), no Vercel config,
+  and its dev script is `edit`, not `dev`, so `yarn dev` doesn't start it. Writes
+  `apps/development/content/blog/*.md` and `public/blog/<slug>/*`.
 
 ## Conventions
 
@@ -31,6 +38,9 @@ just-published versions; pick an older release rather than bypassing it.
 - Analytics: never `import posthog from "posthog-js"` in components. Call
   `capture()` from the app's `consent.ts`, which lazy-loads PostHog only after
   consent. PostHog is the only analytics (plus cookieless Vercel Analytics).
+- Colour themes are `:root[data-theme]` overrides of the token primitives
+  (`design-tokens/src/themes.css` + `themes.ts`). Glows use `rgba(var(--glow-rgb), a)`, never a
+  hard-coded cyan, so themes retint them.
 - Every animation must be gated on `:root[data-motion="off"]` **and**
   `@media (prefers-reduced-motion: reduce)`.
 - TS is the native compiler (`typescript@7`), bundler module resolution,
@@ -38,5 +48,5 @@ just-published versions; pick an older release rather than bypassing it.
 
 ## Commands
 
-`yarn dev` · `yarn build` · `yarn typecheck` · `yarn lint` ·
-`yarn workspace @portfolio/games test`
+`yarn dev` · `yarn build` · `yarn typecheck` · `yarn lint` · `yarn test` (turbo: games,
+blog, development, blog-editor — all `node --test`/plain node, no framework) · `yarn blog:edit`

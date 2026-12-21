@@ -13,7 +13,9 @@
     "lint:fix": "biome check . --write",
     "format": "biome format --write .",
     "typecheck": "turbo typecheck",
-    "clean": "turbo clean && rm -rf node_modules"
+    "clean": "turbo clean && rm -rf node_modules",
+    "blog:edit": "yarn workspace blog-editor edit",
+    "test": "turbo test"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",

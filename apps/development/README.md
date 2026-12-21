@@ -20,6 +20,56 @@ navigation. The route list lives in `app/routes.ts`. `app/site.ts` holds the
 site-wide metadata, which the layout, sitemap, robots, manifest, OG image and
 JSON-LD all read.
 
+## Desktop features
+
+- **Full screen** (stage controls, start menu, or `fullscreen` in the terminal): the monitor
+  grows to fill the viewport, the top control strip fades to the frame colour, and the browser's
+  real full screen is requested where supported. Escape leaves. State lives in
+  `useFullscreen` / `CrtStage` (`packages/crt`); the transition is gated on
+  `:root[data-motion="off"]` and `prefers-reduced-motion`.
+- **Start menu** (`StartMenu` in `packages/ui`, items built in `app/desktop.tsx`): Portfolio,
+  Programs, Diversions, Blog, colour theme, full screen, shut down. Keyboard: arrows, Right/Left
+  for submenus, Escape.
+- **Programs** (`app/programs/*`, each its own lazy chunk): Terminal, Text Editor, Paint,
+  Calculator, Oracle (fortune/8-ball/dice), Display (themes). Registered in `app/panels.tsx`;
+  `group`, `desktop: false` and `bare` control menu placement, icon and window chrome.
+- **Terminal** (`app/terminal/core.ts`, pure and tested): fake filesystem seeded with the real
+  pages, projects and blog posts (fetched from `/terminal-fs.json` on first open), `ls cd cat tree
+  grep echo mkdir touch rm history open theme fullscreen poweroff …`, tab completion, and hidden
+  things (try `sudo`, `rm -rf /`, `ls -a`, the Konami code).
+- **Themes**: synthwave, amber, green, ice, mono (+ one hidden). `theme <name>` in the terminal,
+  Display, or the start menu; saved in localStorage and applied before first paint.
+- **Cookie banner** is a fixed overlay; it never resizes the monitor.
+
+## The blog
+
+Posts are Markdown in `content/blog/<slug>.md`; images and GIFs in `public/blog/<slug>/`.
+
+```md
+---
+
+title: "Post title"
+description: "One or two sentences: the search result and social card text."
+date: 2026-12-21
+tags: [react, performance]
+draft: false # true = hidden in production (visible in dev and the editor)
+cover: /blog/<slug>/cover.png # optional
+---
+```
+
+Start sections at `##` (the title is the `h1`). Full GFM works: tables, task lists, footnotes,
+strikethrough, highlighted code, images. Raw HTML is dropped. `content/blog/markdown-showcase.md`
+is a draft sample using every feature. To see drafts in a production build, set
+`BLOG_INCLUDE_DRAFTS=1` (run `yarn workspace development build` directly; Turbo strips unknown env).
+
+Routes: `/blog`, `/blog/<slug>`, `/blog/tags/<tag>`, `/blog/feed.xml` (RSS, full content).
+All are statically generated. SEO: per-post title/description/canonical, Open Graph `article` +
+Twitter cards with a generated image (`[slug]/opengraph-image.tsx`), `BlogPosting` and
+`BreadcrumbList` JSON-LD (`Blog` on the index), sitemap entries with `lastmod`, RSS autodiscovery,
+`noindex` for drafts and for an empty blog.
+
+Write posts with the local editor: `yarn blog:edit` (see `apps/blog-editor/README.md`).
+
 ## How it's built
 
 - **Content is MDX in `content/`**, compiled at build time and rendered as
@@ -71,6 +121,7 @@ the bundles.
 yarn dev        # http://localhost:3000
 yarn build
 yarn analyze    # build with the bundle analyzer
+yarn test       # terminal, calculator and paint logic (node --test)
 ```
 
 ## Environment variables

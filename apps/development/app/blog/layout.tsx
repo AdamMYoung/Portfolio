@@ -11,10 +11,8 @@ export const metadata: Metadata = {
   },
 };
 
-/** Without JS the screen never finishes its power-on sweep, and the window is
- *  never pulled back inside it. */
+/** Without JS the window is never pulled back inside the screen. */
 const NO_JS_CSS = `
-.crt-screen--booting .crt-screen__content { transform: none; filter: none; opacity: 1; }
 .rd-window { inset: 0 !important; width: auto !important; height: auto !important; }
 `;
 

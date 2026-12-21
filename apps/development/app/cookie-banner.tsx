@@ -58,7 +58,13 @@ export function CookieBanner() {
   if (!shown) return null;
 
   return (
-    <div className="cookies" role="dialog" aria-labelledby="cookies-title" ref={ref} tabIndex={-1}>
+    <div
+      className={current ? "cookies" : "cookies cookies--first"}
+      role="dialog"
+      aria-labelledby="cookies-title"
+      ref={ref}
+      tabIndex={-1}
+    >
       <p className="cookies__title" id="cookies-title">
         <span aria-hidden="true">▚</span> Cookies
       </p>

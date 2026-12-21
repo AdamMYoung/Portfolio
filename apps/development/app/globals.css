@@ -231,6 +231,18 @@ body {
   border-radius: var(--radius-sm);
   box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.28);
 }
+/* Asked on arrival, it waits for the screen to finish powering on. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .cookies--first {
+    animation: cookies-in 400ms var(--ease-crt) 1.5s both;
+  }
+}
+@keyframes cookies-in {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
 .cookies:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;

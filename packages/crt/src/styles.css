@@ -634,13 +634,18 @@
   );
 }
 
+/* one noise tile, shared by the resting static and the power-on fuzz */
+:root {
+  --crt-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
 /* TV static — small SVG-noise tile, translated in steps (compositor only) */
 .crt-screen__static {
   position: absolute;
   inset: -12%;
   pointer-events: none;
   opacity: calc(var(--crt-static-opacity) + 0.04);
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-image: var(--crt-noise);
   animation: crt-static-jitter 0.6s steps(4) infinite;
 }
 @keyframes crt-static-jitter {
@@ -723,17 +728,72 @@
   );
 }
 
-/* power-on sweep: starts collapsed + bright (the state present on first
- * paint, or the instant `powered` flips back true), then the shared
- * `.crt-screen__content` transition above eases it open as soon as this
- * class is removed. Transition-driven for the same Safari-safety reason
- * as the power-off effect — see the note above it. */
-.crt-screen--booting .crt-screen__content,
-.crt-screen--booting .crt-screen__scanlines,
-.crt-screen--booting .crt-screen__mask {
-  transform: scale(1, 0.004);
-  filter: brightness(6);
-  opacity: 0.9;
+/* ---- Power-on: static spreads out from the centre of a dark tube ----
+ * The picture is already in place underneath; this only uncovers it, so
+ * nothing on the desktop moves or resizes. Two layers: a dark one with a soft
+ * hole in it that scales up, over a sheet of static that then clears to the
+ * picture. Only transform and opacity change, so it stays smooth while the
+ * page is still busy loading. While `--booting` the hole is a speck, which is
+ * also the first paint before any script has run. Transition-driven for the
+ * same Safari-safety reason as the power-off effect, see the note above it. */
+.crt-screen__boot {
+  position: absolute;
+  inset: 0;
+  /* Over everything on the screen: its windows and menus set z-indexes. */
+  z-index: 2000;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s linear 1200ms;
+}
+.crt-screen__fuzz {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0b1416;
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 750ms ease-in-out 300ms;
+}
+.crt-screen__fuzz::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  opacity: 0.36;
+  background-image: var(--crt-noise);
+  animation: crt-static-jitter 0.3s steps(4) infinite;
+}
+.crt-screen__iris {
+  position: absolute;
+  inset: -1px;
+  background: radial-gradient(farthest-corner, transparent 2.5%, #050506 6.5%);
+  transform: scale(42);
+  will-change: transform;
+  transition: transform 1200ms cubic-bezier(0.6, 0, 0.5, 1);
+}
+.crt-screen--booting :is(.crt-screen__boot, .crt-screen__fuzz, .crt-screen__iris) {
+  visibility: visible;
+  transition: none;
+}
+.crt-screen--booting .crt-screen__fuzz {
+  opacity: 1;
+}
+.crt-screen--booting .crt-screen__iris {
+  transform: none;
+}
+/* No script to lift it, or no motion wanted: just show the picture. */
+@media (scripting: none) {
+  .crt-screen__boot {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crt-screen__boot {
+    display: none;
+  }
+}
+:root[data-motion="off"] .crt-screen__boot {
+  display: none;
 }
 
 /* phosphor styling for content authored as plain / MDX markup */

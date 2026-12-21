@@ -12,6 +12,7 @@ const nextConfig = {
   agentRules: false,
   pageExtensions: ["ts", "tsx", "mdx"],
   transpilePackages: [
+    "@portfolio/blog",
     "@portfolio/design-tokens",
     "@portfolio/crt",
     "@portfolio/ui",

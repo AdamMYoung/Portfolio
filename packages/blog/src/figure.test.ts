@@ -142,6 +142,30 @@ test("services, boundaries and steps: drawn, described, and read back safely", a
   assert.equal(read({ width: 5000, blocks: [] }).width, 640);
 });
 
+test("dots keep one speed and spacing, however long the line", () => {
+  const dots = (x: number, more: object = {}) => {
+    const html = renderFigure(
+      read({
+        width: 960,
+        blocks: [
+          { kind: "box", id: "a", x: 0, y: 0, w: 100, h: 50 },
+          { kind: "box", id: "b", x, y: 0, w: 100, h: 50 },
+          { kind: "arrow", id: "x", from: "a", to: "b", flow: true, ...more },
+        ],
+      })
+    );
+    return [...html.matchAll(/fig-packet"[^>]*--d:([\d.]+)s;--t:([\d.]+)s/g)].map((m) => ({
+      delay: Number(m[1]),
+      time: Number(m[2]),
+    }));
+  };
+  // The line is 10 shorter than the gap between the boxes.
+  assert.deepEqual([dots(170).length, dots(170)[0]?.time], [1, 1]);
+  assert.deepEqual([dots(710).length, dots(710)[0]?.time], [10, 10]);
+  assert.equal((dots(710)[1]?.delay ?? 0) - (dots(710)[0]?.delay ?? 0), 1);
+  assert.equal(dots(710, { route: "curve" })[0]?.time, 10);
+});
+
 test("arrows level up, honour chosen sides, and never double back", () => {
   const make = (b: object, more: object) =>
     read({

@@ -30,6 +30,9 @@ export function wrap(
   };
 }
 
+/** What a line can start with; choosing one swaps it for another. */
+const STARTS = /^(?:#{1,6}\s+|(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?|>\s?)/;
+
 /** Starts the selected lines with `prefix` (or the generator's result per line);
  *  if every selected line already has it, removes it. */
 export function prefixLines(
@@ -43,13 +46,15 @@ export function prefixLines(
   const to = nl === -1 ? text.length : nl;
   const lines = text.slice(from, to).split("\n");
   const pf = (i: number) => (typeof prefix === "string" ? prefix : prefix(i));
-  const has = lines.every((l, i) => l.startsWith(pf(i)));
-  const next = lines.map((l, i) => (has ? l.slice(pf(i).length) : pf(i) + l)).join("\n");
-  return {
-    text: text.slice(0, from) + next + text.slice(to),
-    start: from,
-    end: from + next.length,
-  };
+  const has = lines.every((l, i) => l.startsWith(pf(i)) && STARTS.exec(l)?.[0] === pf(i));
+  const next = lines
+    .map((l, i) => (has ? l.slice(pf(i).length) : pf(i) + l.replace(STARTS, "")))
+    .join("\n");
+  const out = text.slice(0, from) + next + text.slice(to);
+  if (start !== end) return { text: out, start: from, end: from + next.length };
+  // Nothing was selected: the cursor stays where it was in the words.
+  const at = Math.max(from, from + next.length - (to - start));
+  return { text: out, start: at, end: at };
 }
 
 /** Inserts a block on its own lines at the cursor (blank line before and after). */

@@ -2,6 +2,7 @@ import "@portfolio/design-tokens/tokens.css";
 import "@portfolio/blog/styles.css";
 import "./globals.css";
 import "./figure/builder.css";
+import "./cover/builder.css";
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, VT323 } from "next/font/google";
 import type { ReactNode } from "react";

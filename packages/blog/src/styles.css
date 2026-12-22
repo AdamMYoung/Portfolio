@@ -223,13 +223,29 @@
     margin-block: var(--space-4) var(--space-2);
     color: #fff;
   }
+  /* One size on every heading, not a share of the heading's own, and a target
+     big enough to hit. The negative margin keeps it from making the line taller. */
   .blog-anchor {
-    margin-left: 0.4em;
-    font-size: 0.7em;
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-block: -0.75rem;
+    margin-left: 0.1rem;
+    font-size: 1.5rem;
+    line-height: 1;
+    vertical-align: middle;
     color: var(--color-phosphor-dim);
+    border-radius: var(--radius-md);
     text-decoration: none;
     text-shadow: none;
     opacity: 0;
+  }
+  /* No hover on a touch screen, so there it is always shown, quietly. */
+  @media (hover: none) {
+    .blog-anchor {
+      opacity: 0.6;
+    }
   }
   .blog-prose :is(h2, h3, h4):hover .blog-anchor,
   .blog-anchor:focus-visible {

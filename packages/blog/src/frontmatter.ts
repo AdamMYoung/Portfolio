@@ -110,7 +110,8 @@ export function toMeta(data: Record<string, Value>): { meta: PostMeta; problems:
   const description = str(data.description).trim();
   const date = str(data.date).trim();
   if (!title) problems.push("title is required");
-  if (!description) problems.push("description is required");
+  // A draft can wait for its description; publishing can't.
+  if (!description && data.draft !== true) problems.push("description is required");
   if (!isIsoDate(date)) problems.push("date must be a real YYYY-MM-DD date");
 
   const rawTags = data.tags;

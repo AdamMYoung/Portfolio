@@ -7,11 +7,15 @@ export type WindowMeta = {
   title: string;
   /** Short glyph/emoji shown in the taskbar + titlebar. */
   icon?: string;
+  /** Open it filling the desktop. The visitor can restore it as usual. */
+  maximized?: boolean;
 };
 
-export type WindowState = WindowMeta & { minimized: boolean };
+/** `launch` goes up each time the window is opened afresh, or asked to fill the
+ *  desktop, so that Window knows to take up `maximized` again. */
+export type WindowState = WindowMeta & { minimized: boolean; launch: number };
 
-type State = { stack: WindowState[] }; // index order === z-order, last === focused
+type State = { stack: WindowState[]; launches: number }; // index order === z-order, last === focused
 
 type Action =
   | { type: "open"; meta: WindowMeta }
@@ -22,19 +26,25 @@ type Action =
 function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "open": {
+      const was = state.stack.find((w) => w.id === action.meta.id);
       const rest = state.stack.filter((w) => w.id !== action.meta.id);
-      return { stack: [...rest, { ...action.meta, minimized: false }] };
+      const launch = !was || action.meta.maximized ? state.launches + 1 : was.launch;
+      return {
+        stack: [...rest, { ...action.meta, minimized: false, launch }],
+        launches: Math.max(state.launches, launch),
+      };
     }
     case "close":
-      return { stack: state.stack.filter((w) => w.id !== action.id) };
+      return { ...state, stack: state.stack.filter((w) => w.id !== action.id) };
     case "focus": {
       const target = state.stack.find((w) => w.id === action.id);
       if (!target) return state;
       const rest = state.stack.filter((w) => w.id !== action.id);
-      return { stack: [...rest, { ...target, minimized: false }] };
+      return { ...state, stack: [...rest, { ...target, minimized: false }] };
     }
     case "toggleMin":
       return {
+        ...state,
         stack: state.stack.map((w) => (w.id === action.id ? { ...w, minimized: !w.minimized } : w)),
       };
     default:
@@ -65,7 +75,8 @@ export function WindowManagerProvider({
   initialOpen?: WindowMeta[];
 }) {
   const [state, dispatch] = useReducer(reducer, {
-    stack: initialOpen.map((m) => ({ ...m, minimized: false })),
+    stack: initialOpen.map((m) => ({ ...m, minimized: false, launch: 0 })),
+    launches: 0,
   });
 
   const open = useCallback((meta: WindowMeta) => dispatch({ type: "open", meta }), []);

@@ -12,6 +12,7 @@
     "./posts": "./src/posts.ts",
     "./article": "./src/article.tsx",
     "./figure": "./src/figure.ts",
+    "./figure-glyphs": "./src/figure-glyphs.ts",
     "./figure-player": "./src/figure-player.tsx",
     "./styles.css": "./src/styles.css"
   },

@@ -83,6 +83,14 @@ body {
   }
 }
 
+/* ---- A panel of text, filling the desktop: a readable column, not the full
+   width of the screen ------------------------------------------------ */
+.rd-window--max .panel-read {
+  max-width: 52rem;
+  margin-inline: auto;
+  padding-block: var(--space-6);
+}
+
 /* ---- Projects window body ---------------------------------------- */
 .projects {
   display: flex;

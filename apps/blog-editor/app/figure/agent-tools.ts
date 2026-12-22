@@ -167,7 +167,7 @@ const tools = (host: () => AgentHost): Tool[] => {
       execute: async () => {
         if (!host().canvas()) throw new Error(closed);
         host().insert();
-        return "Inserted. The post has unsaved changes: ask the person to check the preview and press Save.";
+        return "Inserted. A draft saves itself; if the post is published, ask the person to check the preview and press Save.";
       },
     },
   ];

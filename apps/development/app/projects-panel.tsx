@@ -19,8 +19,9 @@ export const PROJECTS = [
 export function ProjectsPanel() {
   return (
     <div className="projects">
-      {PROJECTS.map(({ Body, meta }) => (
-        <article key={meta.title} className="projects__item">
+      {PROJECTS.map(({ slug, Body, meta }) => (
+        // The id makes each project linkable: /projects#trailwise
+        <article key={slug} id={slug} className="projects__item">
           <header className="projects__head">
             <h2>
               <ProjectLink href={meta.url ?? "#"} title={meta.title}>

@@ -23,7 +23,14 @@ export async function GET(req: Request) {
         const slug = f.slice(0, -3);
         const { data } = parseFrontmatter(await readFile(path.join(CONTENT_DIR, f), "utf8"));
         const { meta, problems } = toMeta(data);
-        return { slug, title: meta.title || slug, date: meta.date, draft: meta.draft, problems };
+        return {
+          slug,
+          title: meta.title || slug,
+          date: meta.date,
+          draft: meta.draft,
+          tags: meta.tags,
+          problems,
+        };
       })
   );
   posts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));

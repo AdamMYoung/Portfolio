@@ -139,16 +139,24 @@ const grid = (n: number, fine: boolean) => (fine ? Math.round(n) : Math.round(n 
 let gestures = 0;
 
 /** For driving the canvas from outside (see agent-tools.ts). */
-export type BuilderHandle = { figure: () => Figure; show: (f: Figure) => void };
+export type BuilderHandle = {
+  figure: () => Figure;
+  /** Shows sharing a `key` are one step to undo. */
+  show: (f: Figure, key?: string) => void;
+};
 
 type Props = {
   ref?: Ref<BuilderHandle>;
   initial: Figure | null;
   /** `initial` is new work, not something already safe in the post. */
   unsaved?: boolean;
+  /** Has it been changed already, in another window? Then closing asks first. */
+  touched?: boolean;
   /** Existing images for this post, and how to add one. */
   images: string[];
   onUpload: (file: File) => Promise<string | null>;
+  /** Every change, as it happens. */
+  onChange?: (f: Figure) => void;
   onDone: (f: Figure) => void;
   onClose: () => void;
 };
@@ -157,8 +165,10 @@ export function FigureBuilder({
   ref,
   initial,
   unsaved = false,
+  touched = false,
   images,
   onUpload,
+  onChange,
   onDone,
   onClose,
 }: Props) {
@@ -183,7 +193,7 @@ export function FigureBuilder({
 
   const picked = figure.blocks.filter((b) => selected.includes(b.id));
   const only = picked.length === 1 ? (picked[0] as Block) : null;
-  const dirty = unsaved || h.past.length > 0;
+  const dirty = unsaved || touched || h.past.length > 0;
 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
@@ -193,12 +203,15 @@ export function FigureBuilder({
     dispatch({ do: "set", figure: next, key });
     setPlaying(0);
   }, []);
+  useEffect(() => {
+    onChange?.(figure);
+  }, [figure, onChange]);
   useImperativeHandle(
     ref,
     () => ({
       figure: () => figure,
-      show: (f) => {
-        change(f);
+      show: (f, key) => {
+        change(f, key);
         setSelected((s) => s.filter((id) => f.blocks.some((b) => b.id === id)));
         setTime(null);
       },

@@ -85,14 +85,23 @@ export function Window({
 
   const cascade = Math.max(0, zIndexOf(id)) * 26;
   const [pos, setPos] = useState(() => initial ?? { x: 120 + cascade, y: 90 + cascade });
-  const [dock, setDock] = useState<Dock | null>(null);
+  const meta = stack.find((w) => w.id === id);
+  const [dock, setDock] = useState<Dock | null>(meta?.maximized ? "max" : null);
+  // Opened again: fill the desktop if that was asked for, and go back to a
+  // window if it only filled it last time because it was asked to.
+  const [launched, setLaunched] = useState({ at: meta?.launch, filled: !!meta?.maximized });
+  if (meta && meta.launch !== launched.at) {
+    setLaunched({ at: meta.launch, filled: !!meta.maximized });
+    if (meta.maximized) setDock("max");
+    else if (launched.filled && dock === "max") setDock(null);
+  }
   /** The dock the window would take if it were dropped now. */
   const [offer, setOffer] = useState<Dock | null>(null);
   const maximized = dock === "max";
   const drag = useRef<{ dx: number; dy: number; fromX: number; fromY: number } | null>(null);
 
   const open = isOpen(id);
-  const minimized = stack.find((w) => w.id === id)?.minimized ?? false;
+  const minimized = meta?.minimized ?? false;
   const focused = focusedId === id;
   const fullScreen = maximized || touch;
 

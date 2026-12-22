@@ -27,17 +27,31 @@ A diagram of a real system must match the system. Read the code, config or post 
 - Main flow left to right in columns; stores and side services below what uses them.
 - `group` blocks mark providers, networks or regions. Vendors go in labels and group titles, since the icons are generic.
 - One colour per meaning, used the same way throughout.
-- Label an arrow only when the label adds something, such as "miss", "webhook" or "async". Use `flow` on the main path only, and dashed for asynchronous or optional calls.
-- Leave out `delay`, so blocks appear in the order the arrows run.
+- Label an arrow only when the label adds something, such as "miss", "webhook" or "async". Set `flow: true` on every arrow that carries live traffic, side calls and calls to stores included, not just the main path. Leave it off only where nothing moves, such as a plain association. Dashed is for asynchronous or optional calls.
+- Plan the timing with the layout: see "Time it".
 - Write a caption that says what to take from the figure, not "Architecture diagram".
+
+## Time it
+
+The automatic order (no `delay` anywhere, or `sequence: true`) shows every `group` at 0s, before what is in it. That is fine for a figure with no groups. With groups, set `delay` yourself on every block that doesn't start at 0. This replaces the guide's advice to leave `delay` out.
+
+- **A group and everything inside it share one `delay`**, stores included, so a provider arrives as one piece. Nested groups come in with the outer one.
+- **An arrow starts when its source has finished:** the source's `delay` + `dur`.
+- **A target starts just before its arrow lands:** the arrow's `delay` + about 0.4 for the usual 0.6 `dur`. With several arrows in, go by the last one.
+- **Arrows into a group, or anything in it, start together**, once all their sources are there, so none is left pointing at an empty space.
+- **Arrows between blocks in the same group** start once the group has finished.
+- Blocks at the same step share a `delay`. Moving dots start by themselves when their arrow is drawn.
+
+With 0.6 entrances that gives: users 0, first arrows 0.6, first services 1, next arrows 1.6, provider and contents 2, arrows out of it and inside it 2.6, and so on.
 
 ## Draw, check, fix
 
 1. `draw_figure` with every block in one call. It replaces whatever is on the canvas, so if a figure is already open there, check with Adam first.
 2. Read `ignored` (values that weren't accepted) and `problems` (overlaps, arrows through blocks, cut-off text).
-3. Fix both with `edit_figure`, sending only the blocks and fields that change. Repeat until both are empty. After adding or removing steps, pass `sequence: true` to retime everything.
-4. Take a screenshot and look at it. The checks don't judge balance, crowding or whether it makes sense. Fix what looks wrong.
-5. If the same problem survives three attempts, simplify the figure instead of nudging it.
+3. Fix both with `edit_figure`, sending only the blocks and fields that change. Repeat until both are empty. After adding or removing steps, retime everything by the rules in "Time it". Pass `sequence: true` only if there are no groups, since it undoes grouped timing.
+4. Take a screenshot and look at it. The checks don't judge balance, crowding, timing or whether it makes sense. Fix what looks wrong.
+5. Play it from the start and check the order: no arrow before its source, no group before its contents, and dots on every live arrow.
+6. If the same problem survives three attempts, simplify the figure instead of nudging it.
 
 To change a figure already in the post: `read_post`, then `open_figure` with its index (0 is the first), then `edit_figure`.
 
@@ -45,7 +59,7 @@ To change a figure already in the post: `read_post`, then `open_figure` with its
 
 1. `insert_figure` puts it in the post at the cursor, or at the end if there was none. If Adam wants to adjust it first, leave it open in the builder and say so.
 2. Take a screenshot of the preview to confirm it reads at post width.
-3. Don't press Save or edit the post file unless Adam asks. Tell him it is unsaved and that he must save it in the browser window Claude opened, not his usual Chrome. Leave that window and the editor running.
+3. Don't press Save or edit the post file unless Adam asks. A draft saves itself about a second after `insert_figure`: check that the top bar says "Saved", and tell him if it doesn't. A published post waits for Save, so tell him it is unsaved. Editor windows on the same post sync live, so he can watch and save from his own browser: it only has to be open on the same post. Leave Claude's window and the editor running.
 4. Say in a line or two what the figure shows, and anything assumed or left out.
 
 ## When it doesn't work

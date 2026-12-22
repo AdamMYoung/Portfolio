@@ -38,6 +38,7 @@ test("toMeta validates and normalises", () => {
 
   const bad = toMeta({ title: "", date: "2026-02-31" });
   assert.equal(bad.problems.length, 3);
+  assert.deepEqual(toMeta({ title: "T", date: "2026-01-01", draft: true }).problems, []);
   assert.ok(isIsoDate("2024-02-29"));
   assert.ok(!isIsoDate("2026-13-01"));
 });

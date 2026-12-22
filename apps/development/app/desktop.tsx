@@ -112,7 +112,16 @@ export function Desktop({ panels, children }: { panels: Panel[]; children: React
       >
         <CrtScreen label="Portfolio desktop" badge="AY//OS 1.0">
           <WindowManagerProvider
-            initialOpen={first ? [{ id: first.id, title: first.title, icon: first.icon }] : []}
+            // A link straight to something is there to be read, so it fills the
+            // desktop. "/" is the desktop itself, with About as a window on it.
+            initialOpen={[
+              {
+                id: first.id,
+                title: first.title,
+                icon: first.icon,
+                maximized: pathOf(first.id) !== "/",
+              },
+            ]}
           >
             <DesktopInner
               panels={panels}
@@ -277,7 +286,7 @@ function DesktopInner({
   /** The current blog page, or null when the page isn't one. */
   blog: ReactNode;
 }) {
-  const { open, close, focusedId } = useWindows();
+  const { open, close, focusedId, isOpen } = useWindows();
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => "synthwave");
 
   useUrlSync(
@@ -285,13 +294,16 @@ function DesktopInner({
     blog !== null,
     (id) => {
       const p = panels.find((w) => w.id === id);
-      if (p) open({ id: p.id, title: p.title, icon: p.icon });
+      // Back to a blog window that's still open leaves it the size it is.
+      const maximized = id === BLOG_ID && !isOpen(id);
+      if (p) open({ id: p.id, title: p.title, icon: p.icon, maximized });
     },
     close
   );
 
   const openPanel = (p: Panel) => {
-    open({ id: p.id, title: p.title, icon: p.icon });
+    // The blog is for reading: it always opens full size.
+    open({ id: p.id, title: p.title, icon: p.icon, maximized: p.id === BLOG_ID });
     // A window that's already open doesn't re-run Window's focus-on-open, so
     // launching it again would leave a keyboard user stranded on the icon,
     // several tab stops short of the content they just asked for.
@@ -408,7 +420,7 @@ function DesktopInner({
                 ) : App ? (
                   <App />
                 ) : (
-                  p.node
+                  <div className="panel-read">{p.node}</div>
                 )}
               </Window>
             );

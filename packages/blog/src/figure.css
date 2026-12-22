@@ -297,7 +297,7 @@
       animation-timing-function: steps(1);
     }
     .fig-packet {
-      animation: fig-packet 2.1s linear calc(var(--d, 0s) - var(--fig-t, 0s)) infinite;
+      animation: fig-packet var(--t, 2.1s) linear calc(var(--d, 0s) - var(--fig-t, 0s)) infinite;
     }
     [data-fig="wait"] :is(.fig-a, .fig-loop, .fig-packet) {
       animation-play-state: paused;

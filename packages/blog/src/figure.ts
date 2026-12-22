@@ -1258,6 +1258,41 @@ const headAt = (p: P, dir: P) => {
   return `M${r2(p.x)} ${r2(p.y)}L${r2(bx - dir.y * W)} ${r2(by + dir.x * W)}L${r2(bx + dir.y * W)} ${r2(by - dir.x * W)}Z`;
 };
 
+/** Dots move at one speed on every line, this far apart (units a second, and
+ *  units), so a long line gets more of them rather than faster ones. */
+const PACKET_SPEED = 60;
+const PACKET_GAP = 60;
+
+/** Length of a path made by arrowShape (absolute M, L, C and Q only). */
+function pathLength(d: string): number {
+  let at: P = { x: 0, y: 0 };
+  let total = 0;
+  for (const m of d.matchAll(/([MLCQ])([^MLCQ]*)/g)) {
+    const n = (m[2] ?? "").trim().split(/\s+/).map(Number);
+    const pts: P[] = [at];
+    for (let i = 0; i < n.length; i += 2) pts.push({ x: n[i] ?? 0, y: n[i + 1] ?? 0 });
+    const end = pts.at(-1) as P;
+    if (m[1] !== "M") {
+      const steps = m[1] === "L" ? 1 : 24;
+      let last = at;
+      for (let i = 1; i <= steps; i++) {
+        // De Casteljau works for lines and both curves alike.
+        let ps = pts;
+        while (ps.length > 1)
+          ps = ps.slice(1).map((q, k) => {
+            const o = ps[k] as P;
+            return { x: o.x + ((q.x - o.x) * i) / steps, y: o.y + ((q.y - o.y) * i) / steps };
+          });
+        const p = ps[0] as P;
+        total += Math.hypot(p.x - last.x, p.y - last.y);
+        last = p;
+      }
+    }
+    at = end;
+  }
+  return total;
+}
+
 function drawArrow(f: Figure, a: Arrow): string {
   const g = arrowShape(f, a);
   if (!g) return "";
@@ -1270,13 +1305,17 @@ function drawArrow(f: Figure, a: Arrow): string {
     out += `<path d="${headAt(g.end, g.endDir)}" class="fig-fill${fade}" style="${lateCss}"/>`;
   if (a.head === "both")
     out += `<path d="${headAt(g.start, g.startDir)}" class="fig-fill${fade}" style="${lateCss}"/>`;
-  if (a.flow)
-    out += range(3)
+  if (a.flow) {
+    const length = pathLength(g.d);
+    const time = length / PACKET_SPEED;
+    const dots = Math.max(1, Math.round(length / PACKET_GAP));
+    out += range(dots)
       .map(
         (i) =>
-          `<circle r="4" class="fig-packet" style="offset-path:path('${g.d}');--d:${r2(a.delay + a.dur + i * 0.7)}s"/>`
+          `<circle r="4" class="fig-packet" style="offset-path:path('${g.d}');--d:${r2(a.delay + a.dur + (time * i) / dots)}s;--t:${r2(time)}s"/>`
       )
       .join("");
+  }
   if (a.label) {
     const w = widthOf(a.label, 12) + 12;
     out += `<g class="${fade.trim()}" style="${lateCss}"><rect x="${r2(g.mid.x - w / 2)}" y="${r2(g.mid.y - 10)}" width="${r2(w)}" height="20" rx="4" class="fig-tag"/>${text(g.mid.x, g.mid.y + 4, a.label, { size: 12, anchor: "middle" })}</g>`;

@@ -9,6 +9,7 @@
       "!**/dist",
       "!**/.yarn",
       "!**/node_modules",
+      "!**/.claude/skills",
       "!**/*.css"
     ]
   },

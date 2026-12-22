@@ -53,6 +53,23 @@ yarn build   # needs the R2 variables below: pages are built from the bucket
 yarn test    # node --test
 ```
 
+## Location data in photos
+
+Originals are public at their bucket address, so check them for GPS data.
+`scripts/photo-gps.mjs` reports which photos have it, and never prints where:
+
+```bash
+node scripts/photo-gps.mjs ~/Pictures/to-upload        # report a local folder
+node scripts/photo-gps.mjs ~/Pictures/to-upload --strip # remove it in place
+node --env-file=.env.local scripts/photo-gps.mjs --bucket # report the bucket
+```
+
+Nothing changes without `--strip`. Stripping works on JPEG only, doesn't
+re-encode, and keeps the camera settings and dates the placards show. Other
+formats are reported as failed. `--bucket --strip` overwrites the originals, so
+it needs a read-and-write R2 token; keep your own copies, and purge the
+Cloudflare cache for the image host afterwards.
+
 ## Environment variables
 
 Copy `.env.example` to `.env.local`. Only the `NEXT_PUBLIC_*` values reach the

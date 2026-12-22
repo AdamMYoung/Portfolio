@@ -41,7 +41,7 @@ yarn build             # turbo build
 yarn typecheck         # tsc --noEmit across every workspace
 yarn lint              # Biome: lint + format check (TS, JSON, Markdown)
 yarn lint:fix          # ...and apply the safe fixes
-yarn workspace @portfolio/games test   # snake-logic assertions
+yarn test              # every workspace's tests
 ```
 
 Each app reads its own environment variables. Copy that app's `.env.example`

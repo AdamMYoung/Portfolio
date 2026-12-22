@@ -52,4 +52,8 @@ just-published versions; pick an older release rather than bypassing it.
 ## Commands
 
 `yarn dev` · `yarn build` · `yarn typecheck` · `yarn lint` · `yarn test` (turbo: games,
-blog, development, blog-editor — all `node --test`/plain node, no framework) · `yarn blog:edit`
+blog, development, photography, blog-editor — all `node --test`/plain node, no framework) · `yarn blog:edit`
+
+CI (`.github/workflows/ci.yml`) runs lint, typecheck and test. Both sites send a
+Content-Security-Policy (`security-headers` in each app): a new third-party script, connection or
+frame needs adding there. Each site has a privacy page that must match what the code collects.

@@ -4,7 +4,7 @@ import { GridImage } from "../src/components";
 import { capture } from "../src/components/consent/consent";
 import { ImageModal } from "../src/components/gallery/ImageModal";
 import { ImageGrid } from "../src/components/image-grid";
-import { imageGallery, JsonLd, ogImageFor, Seo } from "../src/components/seo";
+import { imageGallery, JsonLd, ogImageFor, PAGE_TITLES, Seo } from "../src/components/seo";
 import { getImages, type Image } from "../src/utils";
 
 type ListProps = {
@@ -23,14 +23,14 @@ export default function List({ images }: ListProps) {
   return (
     <>
       <Seo
-        title="Photographs — Adam Young"
+        title={PAGE_TITLES.list}
         description={DESCRIPTION}
         path="/list"
         image={images[0] ? ogImageFor(images[0].path) : undefined}
       />
       <JsonLd
         data={imageGallery({
-          name: "Photographs — Adam Young",
+          name: PAGE_TITLES.list,
           description: DESCRIPTION,
           path: "/list",
           images: images.map((i) => i.path),

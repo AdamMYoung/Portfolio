@@ -41,7 +41,15 @@ export function PostArticle({ meta, html, readingMinutes, tagHref }: Props) {
       </header>
       {meta.cover ? (
         // A plain <img> on purpose: next/image would flatten an animated GIF.
-        <img className="blog-cover" src={meta.cover} alt="" decoding="async" />
+        // It is the largest thing on screen, so it loads first.
+        <img
+          className="blog-cover"
+          src={meta.cover}
+          alt=""
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+        />
       ) : null}
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: HTML is our own Markdown pipeline's output (raw HTML in the source is dropped) */}
       <div className="blog-prose" dangerouslySetInnerHTML={{ __html: html }} />

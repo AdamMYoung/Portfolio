@@ -17,6 +17,9 @@
    wherever it is embedded (the CRT screen, a retro window). */
 .blog-shell,
 .blog-surface {
+  /* The retro window's link hover paints with this and outranks a plain link
+     colour here; its default is dark, for light plastic. */
+  --window-fg: #fff;
   background:
     radial-gradient(90% 20rem at 50% 0%, rgba(var(--accent-rgb), 0.16), transparent 70%),
     linear-gradient(to bottom, var(--sw-void-800), var(--sw-void-900) 60%);

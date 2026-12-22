@@ -1,5 +1,6 @@
 import { Redis } from "@upstash/redis";
-import type { NextApiRequest, NextApiResponse } from "next";
+
+import { cachedPhotos, createHeartsHandler } from "../../src/utils/hearts/hearts";
 
 // Shared ❤️ tally per photograph, stored in Upstash Redis.
 //
@@ -12,8 +13,6 @@ import type { NextApiRequest, NextApiResponse } from "next";
 // The KV_REST_API_* fallback covers Vercel's Upstash Marketplace integration,
 // which sets those names instead. With nothing configured the route reports
 // "not persisted" and the client falls back to its own localStorage count.
-const KEY = "pg:hearts:v1";
-
 const redis: Redis | null = (() => {
   try {
     return Redis.fromEnv();
@@ -25,34 +24,15 @@ const redis: Redis | null = (() => {
   return url && token ? new Redis({ url, token }) : null;
 })();
 
-const safeParse = (s: string): { path?: unknown } | null => {
-  try {
-    return JSON.parse(s);
-  } catch {
-    return null;
-  }
-};
+export const config = { api: { bodyParser: { sizeLimit: "4kb" } } };
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  res.setHeader("Cache-Control", "no-store");
-
-  if (!redis) {
-    return res.status(200).json({ hearts: {}, persisted: false });
-  }
-
-  try {
-    if (req.method === "POST") {
-      const body = typeof req.body === "string" ? safeParse(req.body) : req.body;
-      const path = typeof body?.path === "string" ? body.path.slice(0, 400) : null;
-      if (!path) return res.status(400).json({ error: "path required" });
-      const count = await redis.hincrby(KEY, path, 1);
-      return res.status(200).json({ path, count, persisted: true });
-    }
-
-    const hearts = (await redis.hgetall<Record<string, number>>(KEY)) ?? {};
-    return res.status(200).json({ hearts, persisted: true });
-  } catch {
-    // A flaky store must not take the gallery down.
-    return res.status(200).json({ hearts: {}, persisted: false });
-  }
-}
+export default createHeartsHandler({
+  store: redis,
+  // Imported on demand: the module throws if the R2 variables are missing.
+  photos: cachedPhotos(async () => {
+    const { listPhotoUrls } = await import("../../src/utils/image/AWSImageRepository");
+    return listPhotoUrls();
+  }),
+  // Keys the hash of the caller's network for the rate limit.
+  secret: process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "hearts",
+});

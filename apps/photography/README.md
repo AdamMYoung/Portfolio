@@ -12,7 +12,7 @@ photography, shown as a 3D gallery you can walk around or as a plain grid.
 | `/list`                | Every photo in one image grid, with a full-screen viewer |
 | `/sitemap.xml`         | Sitemap, including image entries                         |
 | `/api/hearts`          | Shared per-photo ❤️ tally                                |
-| `/api/og`, `/api/icon` | Generated social card and icons                          |
+| `/api/og`, `/api/icon` | Generated social card (page titles only) and icons       |
 
 ## How it's built
 
@@ -34,7 +34,10 @@ photography, shown as a 3D gallery you can walk around or as a plain grid.
   Zustand store. Per-frame values are plain mutable objects, kept out of React.
   The canvas is client-only via `dynamic(..., { ssr: false })`.
 - **Hearts** go through `pages/api/hearts.ts`, the only code that talks to
-  Upstash Redis. If Redis isn't configured, the route reports "not persisted"
+  Upstash Redis (logic in `src/utils/hearts/`). Only photos that are in the
+  bucket can be hearted or are sent back (the listing is cached for ten minutes),
+  and each network gets 30 hearts a minute, tracked as a keyed hash that expires
+  with the window. If Redis isn't configured, the route reports "not persisted"
   and the client keeps a local count instead.
 - **Analytics are consent-gated.** `posthog-js` is dynamic-imported only after
   the cookie banner gets a yes (`src/components/consent/consent.ts`), so it
@@ -46,6 +49,7 @@ photography, shown as a 3D gallery you can walk around or as a plain grid.
 ```bash
 yarn dev     # http://localhost:3001
 yarn build   # needs the R2 variables below: pages are built from the bucket
+yarn test    # node --test
 ```
 
 ## Environment variables

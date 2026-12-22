@@ -12,6 +12,7 @@ retro desktop inside it.
 | `/careers`                                  | Careers                                                                |
 | `/projects`                                 | Projects (TrailWise, ByHand, Chronicle, the photography site, Blurdle) |
 | `/contact`                                  | Contact                                                                |
+| `/privacy`                                  | Privacy (start menu and cookie banner)                                 |
 | `/snake`, `/invaders`, `/matrix`, `/hacker` | Easter eggs                                                            |
 
 Every panel has its own statically generated URL and opens as a window on the

@@ -12,7 +12,7 @@ export function generateStaticParams() {
   return ROUTES.map((r) => ({ id: r.id }));
 }
 
-const PAGES = new Set(["about", "careers", "contact"]);
+const PAGES = new Set(["about", "careers", "contact", "privacy"]);
 
 async function projects() {
   const items = await Promise.all(

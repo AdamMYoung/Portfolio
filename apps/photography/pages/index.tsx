@@ -43,6 +43,10 @@ export default function Home() {
           <Choice href="/gallery" label="Walk the 3D gallery" />
           <Choice href="/list" label="Browse the grid" />
         </div>
+
+        <Link href="/privacy" className="mt-10 text-xs text-white/40 hover:text-white/80">
+          Privacy
+        </Link>
       </section>
     </>
   );

@@ -11,6 +11,7 @@ export const PAGE_TITLES = {
   home: "Adam Young — Photography",
   list: "Photographs — Adam Young",
   gallery: "3D Art Gallery — Adam Young",
+  privacy: "Privacy — Adam Young",
 } as const;
 
 export const cardTitle = (raw: string | string[] | undefined): string => {

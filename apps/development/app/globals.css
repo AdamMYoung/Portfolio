@@ -259,6 +259,9 @@ body {
   font-size: var(--text-xs);
   line-height: 1.5;
 }
+.cookies__body a {
+  color: var(--color-link);
+}
 .cookies__current {
   color: var(--color-phosphor-dim);
 }

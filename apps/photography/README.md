@@ -10,6 +10,7 @@ photography, shown as a 3D gallery you can walk around or as a plain grid.
 | `/`                    | Splash page that offers the two ways in                  |
 | `/gallery`             | Walk-through 3D gallery (React Three Fiber)              |
 | `/list`                | Every photo in one image grid, with a full-screen viewer |
+| `/privacy`             | What the site collects, and why                          |
 | `/sitemap.xml`         | Sitemap, including image entries                         |
 | `/api/hearts`          | Shared per-photo ❤️ tally                                |
 | `/api/og`, `/api/icon` | Generated social card (page titles only) and icons       |

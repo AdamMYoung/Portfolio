@@ -1,3 +1,4 @@
+/// <reference path="./pixi-unsafe-eval.d.ts" />
 "use client";
 
 import type { Application } from "pixi.js";
@@ -122,6 +123,8 @@ export function GameShell({
 
     (async () => {
       const { Application: PixiApp } = await import("pixi.js");
+      // Lets Pixi run without eval, which the Content-Security-Policy refuses.
+      await import("pixi.js/unsafe-eval");
       const host = hostRef.current;
       if (cancelled || !host) return;
 

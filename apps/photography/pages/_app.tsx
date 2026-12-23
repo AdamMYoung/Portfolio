@@ -10,6 +10,7 @@ import { twMerge } from "tailwind-merge";
 
 import { CookieBanner } from "../src/components/consent";
 import { Header } from "../src/components/header";
+import { Link } from "../src/components/link";
 
 const baskerville = Baskervville({
   weight: ["400"],
@@ -37,6 +38,15 @@ export default function MyApp({ Component, pageProps }: AppProps) {
       <main className={isGallery ? "h-full" : isSplash ? "" : "mx-auto max-w-6xl px-6 pb-16 pt-24"}>
         <Component {...pageProps} />
       </main>
+      {/* The splash has its own link and the gallery has no room: both reach
+          it through the cookie banner too. */}
+      {!isGallery && !isSplash && (
+        <footer className="pb-16 text-center text-sm opacity-60">
+          <Link href="/privacy" className="hover:underline">
+            Privacy
+          </Link>
+        </footer>
+      )}
       <CookieBanner />
       <Analytics />
     </div>

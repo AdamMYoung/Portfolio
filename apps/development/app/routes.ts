@@ -45,6 +45,13 @@ const ALL: Route[] = [
     description: "Get in touch with Adam Young — email, GitHub, X and LinkedIn.",
     index: true,
   },
+  {
+    id: "privacy",
+    path: "/privacy",
+    title: "Privacy",
+    description: "What adammyoung.com collects, why, and your rights.",
+    index: true,
+  },
   { id: "jukebox", path: "/jukebox", title: "Jukebox", description: "Synthwave on the desktop." },
   { id: "snake", path: "/snake", title: "Neon Snake", description: "Snake, in neon." },
   {

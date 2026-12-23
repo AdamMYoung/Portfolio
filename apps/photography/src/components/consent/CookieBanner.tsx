@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { Link } from "../link";
+
 import { applyConsent, type Consent, readConsent } from "./consent";
 
 // Matches the splash and the gallery's loading curtain — Baskerville on
@@ -78,7 +80,11 @@ export function CookieBanner() {
       <p className="mt-3 text-sm leading-relaxed text-white/70">
         I'd like to count visits and see which photographs people open, which needs a cookie. It's
         off unless you say yes — no advertising, no cross-site tracking, nothing sold on. The
-        gallery works exactly the same either way.
+        gallery works exactly the same either way.{" "}
+        <Link href="/privacy" className="underline underline-offset-2">
+          Privacy
+        </Link>
+        .
         {choice ? (
           <em className="not-italic text-white/40"> Currently: analytics {choice}.</em>
         ) : null}

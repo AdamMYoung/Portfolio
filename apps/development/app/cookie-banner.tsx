@@ -71,7 +71,7 @@ export function CookieBanner() {
       <p className="cookies__body">
         I'd like to use PostHog to count visits and see which windows people open, which needs a
         cookie. It's off unless you say yes — no advertising, no cross-site tracking, nothing sold
-        on. The site works exactly the same either way.
+        on. The site works exactly the same either way. <a href="/privacy">Privacy</a>.
         {current ? <em className="cookies__current"> Currently: analytics {current}.</em> : null}
       </p>
       <div className="cookies__actions">

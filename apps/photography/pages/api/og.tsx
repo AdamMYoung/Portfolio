@@ -1,11 +1,12 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { ImageResponse } from "next/og";
 
-// Generated social card. `?title=` sets the line under the wordmark; falls
-// back to a plain portfolio card. Cream-on-charcoal to match the site.
+import { cardTitle } from "../../src/components/seo/site";
+
+// Generated social card. `?title=` sets the line under the wordmark if it is one
+// of the site's page titles; anything else gets the plain portfolio card. Cream-on-charcoal to match the site.
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const raw = Array.isArray(req.query.title) ? req.query.title[0] : req.query.title;
-  const title = (raw ?? "").slice(0, 90);
+  const title = cardTitle(req.query.title);
 
   const image = new ImageResponse(
     <div

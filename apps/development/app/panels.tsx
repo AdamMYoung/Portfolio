@@ -1,6 +1,7 @@
 import About, { meta as about } from "@/content/about.mdx";
 import Careers, { meta as careers } from "@/content/careers.mdx";
 import Contact, { meta as contact } from "@/content/contact.mdx";
+import Privacy, { meta as privacy } from "@/content/privacy.mdx";
 import type { Panel } from "./desktop";
 import { Jukebox } from "./jukebox";
 import { ProjectsPanel } from "./projects-panel";
@@ -38,6 +39,16 @@ const ALL: Panel[] = [
     node: <Contact />,
     width: 480,
     height: 420,
+  },
+  {
+    // Start menu only: it's there to be found, not to take a desktop icon.
+    id: "privacy",
+    title: privacy.title,
+    icon: privacy.icon ?? "🔒",
+    node: <Privacy />,
+    desktop: false,
+    width: 560,
+    height: 520,
   },
   {
     // The body is whichever blog page is current: see Desktop.
@@ -186,6 +197,8 @@ export function DesktopPage() {
           <Careers />
           <hr />
           <Contact />
+          <hr />
+          <Privacy />
           <hr />
           <p>
             <a href="/blog">Read the blog</a>

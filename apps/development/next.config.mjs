@@ -1,5 +1,6 @@
 import bundleAnalyzer from "@next/bundle-analyzer";
 import createMDX from "@next/mdx";
+import { securityHeaders } from "./security-headers.mjs";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -32,6 +33,9 @@ const nextConfig = {
   // Strip the console in prod except errors — smaller client bundles.
   compiler: {
     removeConsole: { exclude: ["error", "warn"] },
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders() }];
   },
   async rewrites() {
     // Fall back to the EU host so a build without analytics env vars (local,

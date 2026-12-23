@@ -26,6 +26,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
 ${urlEntry("/", "1.0")}
 ${urlEntry("/list", "0.9", photos)}
 ${urlEntry("/gallery", "0.8", photos)}
+${urlEntry("/privacy", "0.1")}
 </urlset>`;
 
   res.setHeader("Content-Type", "application/xml; charset=utf-8");

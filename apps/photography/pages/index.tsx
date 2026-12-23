@@ -1,5 +1,5 @@
 import { Link } from "../src/components/link";
-import { JsonLd, personAndSite, Seo } from "../src/components/seo";
+import { JsonLd, PAGE_TITLES, personAndSite, Seo } from "../src/components/seo";
 
 // Deliberately mirrors the gallery's loading curtain (see GalleryHud): the
 // same charcoal ground, Baskerville, a tracked eyebrow over a large serif
@@ -19,7 +19,7 @@ export default function Home() {
   return (
     <>
       <Seo
-        title="Adam Young — Photography"
+        title={PAGE_TITLES.home}
         description="The photography portfolio of Adam Young — landscapes, travel and the outdoors. Browse a plain grid or walk through a 3D gallery."
         path="/"
         type="profile"
@@ -43,6 +43,10 @@ export default function Home() {
           <Choice href="/gallery" label="Walk the 3D gallery" />
           <Choice href="/list" label="Browse the grid" />
         </div>
+
+        <Link href="/privacy" className="mt-10 text-xs text-white/40 hover:text-white/80">
+          Privacy
+        </Link>
       </section>
     </>
   );

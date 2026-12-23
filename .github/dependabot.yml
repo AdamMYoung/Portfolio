@@ -1,0 +1,18 @@
+version: 2
+updates:
+  # One lockfile at the root covers every workspace.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Yarn refuses versions published in the last day (npmMinimalAgeGate).
+    cooldown:
+      default-days: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

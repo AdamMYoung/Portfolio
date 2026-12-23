@@ -1,3 +1,5 @@
+const { securityHeaders } = require("./security-headers");
+
 /** @type {import('next').NextConfig} */
 module.exports = {
   // Don't scatter generated AGENTS.md / CLAUDE.md into the app dir — this
@@ -11,6 +13,9 @@ module.exports = {
   reactStrictMode: false,
   poweredByHeader: false,
   staticPageGenerationTimeout: 1000,
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders() }];
+  },
   pageExtensions: ["ts", "tsx", "js", "jsx", "md", "mdx"],
   images: {
     // Next 16 rejects any /_next/image request whose `q` isn't on this list

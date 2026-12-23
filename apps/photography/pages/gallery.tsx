@@ -1,7 +1,7 @@
 import type { GetStaticProps } from "next";
 import dynamic from "next/dynamic";
 
-import { imageGallery, JsonLd, ogImageFor, Seo } from "../src/components/seo";
+import { imageGallery, JsonLd, ogImageFor, PAGE_TITLES, Seo } from "../src/components/seo";
 import { getImages, type Image } from "../src/utils";
 
 const GalleryCanvas = dynamic(() => import("../src/components/gallery/GalleryCanvas"), {
@@ -19,14 +19,14 @@ export default function GalleryPage({ images }: GalleryProps) {
   return (
     <>
       <Seo
-        title="3D Art Gallery — Adam Young"
+        title={PAGE_TITLES.gallery}
         description={DESCRIPTION}
         path="/gallery"
         image={images[0] ? ogImageFor(images[0].path) : undefined}
       />
       <JsonLd
         data={imageGallery({
-          name: "3D Art Gallery — Adam Young",
+          name: PAGE_TITLES.gallery,
           description: DESCRIPTION,
           path: "/gallery",
           images: images.map((i) => i.path),

@@ -25,6 +25,8 @@ function load(): Promise<PostHog> | null {
       debug: process.env.NODE_ENV === "development",
       persistence: "localStorage+cookie",
       capture_exceptions: true,
+      // Replay would film visitors; nothing here uses it, whatever the project says.
+      disable_session_recording: true,
       // Flags are unused here; skip the /flags round trip.
       advanced_disable_flags: true,
     });

@@ -6,6 +6,19 @@ export const SITE_NAME = "Adam Young Photography";
 export const PERSON_NAME = "Adam M. Young";
 export const TWITTER = "@AdamMYoung_";
 
+/** Every page's title. The social card (/api/og) draws these and nothing else. */
+export const PAGE_TITLES = {
+  home: "Adam Young — Photography",
+  list: "Photographs — Adam Young",
+  gallery: "3D Art Gallery — Adam Young",
+  privacy: "Privacy — Adam Young",
+} as const;
+
+export const cardTitle = (raw: string | string[] | undefined): string => {
+  const title = Array.isArray(raw) ? raw[0] : raw;
+  return Object.values<string>(PAGE_TITLES).find((known) => known === title) ?? "";
+};
+
 export const DEFAULT_DESCRIPTION =
   "The photography portfolio of Adam Young — landscapes, travel and the outdoors, browsable as a plain grid or a walk-through 3D gallery.";
 

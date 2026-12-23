@@ -42,8 +42,7 @@
   letter-spacing: 0.1em;
   pointer-events: none;
 }
-/* On a short/narrow screen the diversions column can reach almost to the
-   bottom edge — the decorative prompt would overlap the last icon's label. */
+/* On a short/narrow screen the icons can reach almost to the bottom edge. */
 @media (max-width: 640px), (max-height: 640px) {
   .rd-desktop__prompt {
     display: none;
@@ -73,21 +72,20 @@
   max-height: 100%;
 }
 
-/* Diversions column — pinned to the right edge, kept apart from the
-   portfolio icons on the left. */
+/* Folders: pinned to the right edge, apart from the portfolio icons. */
 .rd-desktop__icons--right {
-  inset: var(--space-3) var(--space-4) var(--space-3) auto;
-  align-content: flex-end;
-  text-align: right;
-  padding-right: var(--space-2);
+  inset: var(--space-3) var(--space-3) auto auto;
 }
-.rd-desktop__icons--right::before {
-  content: "diversions //";
-  align-self: flex-end;
-  font-size: var(--text-2xs);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-phosphor-dim);
+
+/* The inside of a folder. */
+.rd-folder {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  justify-items: center;
+  gap: var(--space-4) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* ---- Desktop icons ------------------------------------------------- */
@@ -144,25 +142,18 @@
   padding: 0 4px;
 }
 
-/* Phones: tighter icons, so two portfolio columns and the diversions column
+/* Phones: tighter icons, so two portfolio columns and the folder
    sit side by side without overlapping, down to 320px. */
 @media (max-width: 640px) {
   .rd-desktop__icons {
     column-gap: var(--space-1);
   }
   .rd-desktop__icons--right {
-    right: var(--space-1);
-    padding-right: 0;
-  }
-  .rd-desktop__icons--right::before {
-    letter-spacing: 0;
+    right: var(--space-3);
   }
   .rd-icon {
     width: 78px;
     padding-inline: 2px;
-  }
-  .rd-desktop__icons--right .rd-icon {
-    margin-left: auto;
   }
 }
 

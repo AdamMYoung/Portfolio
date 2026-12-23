@@ -71,9 +71,11 @@ export type Panel = {
   node?: ReactNode;
   /** Lazy client app keyed into APPS. */
   app?: keyof typeof APPS;
-  /** Which desktop icon column: portfolio (left) vs diversions (right). */
+  /** A folder: its window shows the icons of everything in this group. */
+  folder?: Panel["group"];
+  /** Which edge of the desktop its icon is on. Default: left. */
   side?: "left" | "right";
-  /** Where it sits in the start menu. Default: the column it is in. */
+  /** Where it sits in the start menu. Default: portfolio. */
   group?: "portfolio" | "diversions" | "programs";
   /** Set false for a start-menu-only program (no desktop icon). */
   desktop?: boolean;
@@ -154,7 +156,7 @@ const subscribeTheme = (cb: () => void) => {
   return () => window.removeEventListener(THEME_EVENT, cb);
 };
 
-function IconColumn({
+function Icons({
   panels,
   label,
   className,
@@ -162,11 +164,11 @@ function IconColumn({
 }: {
   panels: Panel[];
   label: string;
-  className?: string;
+  className: string;
   onOpen: (p: Panel) => void;
 }) {
   return (
-    <ul className={`rd-desktop__icons${className ? ` ${className}` : ""}`} aria-label={label}>
+    <ul className={className} aria-label={label}>
       {panels.map((p) => (
         <li key={p.id}>
           <DesktopIcon icon={p.icon} label={p.title} onOpen={() => onOpen(p)} />
@@ -413,9 +415,7 @@ function DesktopInner({
   });
   const inGroup = (g: NonNullable<Panel["group"]>) =>
     panels.filter(
-      (p) =>
-        (!p.secret || secrets.length > 0) &&
-        (p.group ?? (p.side === "right" ? "diversions" : "portfolio")) === g
+      (p) => (!p.secret || secrets.length > 0) && !p.folder && (p.group ?? "portfolio") === g
     );
   const menu: MenuItem[] = [
     { id: "portfolio", label: "Portfolio", icon: "🗂️", children: inGroup("portfolio").map(entry) },
@@ -463,11 +463,11 @@ function DesktopInner({
     <DesktopContext value={api}>
       <div className="rd-desktop">
         <div className="rd-desktop__surface" id="screen-content" tabIndex={-1}>
-          <IconColumn panels={left} label="Portfolio" onOpen={openPanel} />
-          <IconColumn
+          <Icons panels={left} label="Portfolio" className="rd-desktop__icons" onOpen={openPanel} />
+          <Icons
             panels={right}
-            label="Diversions"
-            className="rd-desktop__icons--right"
+            label="Folders"
+            className="rd-desktop__icons rd-desktop__icons--right"
             onOpen={openPanel}
           />
 
@@ -496,6 +496,13 @@ function DesktopInner({
                   <PageView onOpenPanel={api.openPanel} onOpenPath={api.openPath}>
                     {blog}
                   </PageView>
+                ) : p.folder ? (
+                  <Icons
+                    panels={inGroup(p.folder)}
+                    label={p.title}
+                    className="rd-folder"
+                    onOpen={openPanel}
+                  />
                 ) : App ? (
                   <App />
                 ) : (

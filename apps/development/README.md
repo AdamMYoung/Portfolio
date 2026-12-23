@@ -37,6 +37,8 @@ JSON-LD all read.
 - **Start menu** (`StartMenu` in `packages/ui`, items built in `app/desktop.tsx`): Portfolio,
   Programs, Diversions, colour theme, full screen, shut down. Keyboard: arrows, Right/Left
   for submenus, Escape.
+- **Diversions folder**: the icon on the right of the desktop. A panel with `folder` shows the icons of
+  every panel in that `group`, so a new game only needs `group: "diversions", desktop: false`.
 - **Programs** (`app/programs/*`, each its own lazy chunk): Terminal, Text Editor, Paint,
   Calculator, Oracle (fortune/8-ball/dice), Display (themes). Registered in `app/panels.tsx`;
   `group`, `desktop: false` and `bare` control menu placement, icon and window chrome.

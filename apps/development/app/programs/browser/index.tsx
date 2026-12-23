@@ -88,7 +88,7 @@ function useModem(key: string, framed: boolean, speed: Speed) {
         const t = next(slow ? "transfer" : "done", PATIENCE);
         return () => clearTimeout(t);
       }
-      const t = next(slow ? "transfer" : "done", slow ? 250 + seconds * 90 : 0);
+      const t = next(slow ? "transfer" : "done", slow ? 120 + seconds * 60 : 0);
       return () => clearTimeout(t);
     }
     const t = next("done", seconds * (framed ? 1000 : 550));

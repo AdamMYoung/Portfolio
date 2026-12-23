@@ -1,4 +1,5 @@
 ---
+
 title: "What a doubled hosting bill taught me"
 description: "My side project's hosting bill more than doubled in a month. Here's what was behind it, how I fixed it, and what I learned moving from Vercel to Fly.io."
 date: 2026-12-21
@@ -74,12 +75,12 @@ I'd assumed it was bandwidth, as that's the thing everyone warns you about. It w
 
 If you've not looked at your own bill in this much detail, these are the lines that mattered on mine:
 
-| Line on the bill | What it is | It grows when |
-| --- | --- | --- |
-| ISR writes | Saving a rebuilt page | You have lots of pages, or rebuild them often |
-| Function CPU + memory | Running your code | Pages are slow, or can't be cached |
-| Origin transfer | Data between the CDN and your code | Responses are big, or skip the cache |
-| Build minutes | Building each deploy | You deploy a lot |
+| Line on the bill      | What it is                         | It grows when                                 |
+| --------------------- | ---------------------------------- | --------------------------------------------- |
+| ISR writes            | Saving a rebuilt page              | You have lots of pages, or rebuild them often |
+| Function CPU + memory | Running your code                  | Pages are slow, or can't be cached            |
+| Origin transfer       | Data between the CDN and your code | Responses are big, or skip the cache          |
+| Build minutes         | Building each deploy               | You deploy a lot                              |
 
 **What I learned:** the total only tells you that something changed. Sort the bill by line, and if you can't explain the top one, start there.
 

@@ -151,9 +151,9 @@ export function tabs(s: Tabs, a: TabAction): Tabs {
 /** How long the "modem" makes each load take. It is theatre: a page can't slow
  *  another site's traffic down, so what's slowed is how fast it is shown. */
 export const SPEEDS = [
-  { id: "14k", label: "14.4k modem", seconds: 9, rate: 1.6 },
-  { id: "56k", label: "56k modem", seconds: 3.6, rate: 5.1 },
-  { id: "isdn", label: "ISDN", seconds: 1.4, rate: 14.8 },
+  { id: "14k", label: "14.4k modem", seconds: 3.5, rate: 1.6 },
+  { id: "56k", label: "56k modem", seconds: 1.3, rate: 5.1 },
+  { id: "isdn", label: "ISDN", seconds: 0.5, rate: 14.8 },
   { id: "now", label: "Broadband", seconds: 0, rate: 0 },
 ] as const;
 export type Speed = (typeof SPEEDS)[number];

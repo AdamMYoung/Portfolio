@@ -66,6 +66,9 @@ export function shuffled<T>(list: readonly T[], random: () => number): T[] {
   return a;
 }
 
+/** Where each choice sits on the screen. */
+const spot = (i: number) => ({ x: i % 2 ? 84 : 6, y: 94 + Math.floor(i / 2) * 16 });
+
 export const blurdle8: Cartridge = {
   id: "blurdle-8",
   title: "Blurdle 8-Bit",
@@ -73,7 +76,7 @@ export const blurdle8: Cartridge = {
   blurb: "Guess the picture. Every miss sharpens it.",
   controls: "Arrow keys to choose · Space to guess · P to pause",
   howTo: ["guess the blurred picture", "each miss sharpens it", "fewer looks, more points"],
-  touch: "dpad",
+  touch: "tap",
   rgb: "255, 92, 200",
   start(cab) {
     const deck = shuffled(PICTURES, cab.random).slice(0, ROUNDS);
@@ -139,6 +142,15 @@ export const blurdle8: Cartridge = {
           cab.say(`No more looks. It was the ${answer().name}`);
         } else cab.say(`Not the ${name}. A bit sharper now`);
       },
+      tap(x, y, input) {
+        const i = options.findIndex((_, i) => {
+          const o = spot(i);
+          return x >= o.x - 2 && x < o.x + 72 && y >= o.y - 1 && y < o.y + 15;
+        });
+        if (i < 0 || reveal > 0) return;
+        at = i;
+        input.fire = true;
+      },
       draw(p) {
         p.rect(0, 0, W, H, "#170c30");
         const size = 12 * CELL;
@@ -158,8 +170,7 @@ export const blurdle8: Cartridge = {
         if (reveal > 0) p.text(verdict, W / 2, 110, "#ffce54", "center");
         else
           options.forEach((o, i) => {
-            const ox = i % 2 ? 84 : 6;
-            const oy = 94 + Math.floor(i / 2) * 16;
+            const { x: ox, y: oy } = spot(i);
             const gone = struck.has(o);
             p.rect(ox, oy, 70, 13, i === at ? "#ff5cc8" : "#2f1d56");
             p.text(

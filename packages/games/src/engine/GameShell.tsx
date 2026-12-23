@@ -3,7 +3,14 @@
 
 import type { Application } from "pixi.js";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
-import { type InputState, TouchPad, type TouchPadKind, useGameInput } from "./input";
+import {
+  type InputState,
+  isTouch,
+  TouchPad,
+  type TouchPadKind,
+  useGameInput,
+  useSwipe,
+} from "./input";
 
 export type GameHandle = {
   /** Called once per rAF frame with delta seconds and current input. */
@@ -18,8 +25,9 @@ type Props = {
   instructions: string;
   /** Build the game against an initialised Pixi app. */
   create: (app: Application, announce: (msg: string) => void) => GameHandle | Promise<GameHandle>;
-  /** Show the on-screen dpad + fire button (touch). */
+  /** The on-screen controls, and what the big button is called (touch). */
   touchControls?: TouchPadKind;
+  fire?: string;
   aspect?: number;
 };
 
@@ -37,7 +45,8 @@ export function GameShell({
   title,
   instructions,
   create,
-  touchControls = "dpad",
+  touchControls = "none",
+  fire,
   aspect = 1,
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -46,7 +55,15 @@ export function GameShell({
   const pausedRef = useRef(false);
   const handleRef = useRef<GameHandle | null>(null);
 
-  const announce = useCallback((msg: string) => setStatus(msg), []);
+  const announce = useCallback(
+    (msg: string) =>
+      setStatus(
+        isTouch()
+          ? msg.replace("Press Space", "Tap the screen").replace("press an arrow key", "swipe")
+          : msg
+      ),
+    []
+  );
 
   const setPaused = useCallback((next: boolean) => {
     pausedRef.current = next;
@@ -56,6 +73,8 @@ export function GameShell({
 
   const togglePause = useCallback(() => setPaused(!pausedRef.current), [setPaused]);
   const input = useGameInput(hostRef, togglePause);
+
+  const swipe = useSwipe(input);
 
   // --- pixi lifecycle + loop -----------------------------------------
   // The frame loop is Pixi's own ticker: it starts with the app and is torn
@@ -96,7 +115,7 @@ export function GameShell({
         return;
       }
       handleRef.current = handle;
-      setStatus((s) => (s === "Loading…" ? "Ready — press an arrow key to start" : s));
+      setStatus((s) => (s === "Loading…" ? "Ready" : s));
 
       instance.ticker.add((ticker) => {
         if (pausedRef.current || document.hidden || !handle) return;
@@ -126,7 +145,11 @@ export function GameShell({
         aria-label={`${title}. ${instructions}`}
         aria-roledescription="game"
         tabIndex={0}
-        onPointerDown={() => hostRef.current?.focus()}
+        {...swipe}
+        onPointerDown={(e) => {
+          hostRef.current?.focus();
+          swipe.onPointerDown(e);
+        }}
         style={{ "--pg-aspect": aspect } as CSSProperties}
       />
       <p className="pg-game__status" role="status" aria-live="polite">
@@ -144,7 +167,7 @@ export function GameShell({
         <span className="pg-game__hint">{instructions}</span>
       </div>
 
-      <TouchPad kind={touchControls} input={input} />
+      <TouchPad kind={touchControls} input={input} fire={fire} />
     </div>
   );
 }

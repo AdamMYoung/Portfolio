@@ -19,7 +19,8 @@ export const patterns: Cartridge = {
   blurb: "Watch the day, repeat the day. No clock, no rush.",
   controls: "Repeat the pattern with the arrow keys · Space plays it again · P to pause",
   howTo: ["watch the pattern, repeat it", "space: see it again", "no timer. take a breath"],
-  touch: "dpad",
+  touch: "tap",
+  fire: "Again",
   rgb: "178, 140, 255",
   start(cab) {
     const order: number[] = [];
@@ -96,6 +97,10 @@ export const patterns: Cartridge = {
           extend();
           replay(0.9, pick(["lovely", "that's it", "noted", "pattern found"], cab.random));
         }
+      },
+      tap(x, y, input) {
+        const q = PADS.find((q) => x >= q.x && x < q.x + SIZE && y >= q.y && y < q.y + SIZE);
+        if (q) input.pressed.add(q.dir);
       },
       draw(p) {
         p.rect(0, 0, W, H, "#150c2c");

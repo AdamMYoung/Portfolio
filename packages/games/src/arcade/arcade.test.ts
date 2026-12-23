@@ -145,3 +145,20 @@ test("Blurdle: five looks, sharper each time, and the last is the picture", () =
 test("Peak Bagger's summits go up", () => {
   for (const [i, p] of PEAKS.entries()) assert.ok(p.m > (PEAKS[i - 1]?.m ?? 0));
 });
+
+test("tapping the screen plays Patterns and Blurdle, and every button has a name", () => {
+  for (const c of ALL) assert.ok(c.touch === "tap" || c.fire, c.id);
+  const cab = { say: () => {}, sfx: () => {}, over: () => {}, random: seeded(3) };
+  const start = (id: string) => (ALL.find((c) => c.id === id) as Cartridge).start(cab);
+  const hits = idle();
+  start("patterns").tap?.(79, 40, hits);
+  assert.deepEqual([...hits.pressed], ["up"]);
+  start("patterns").tap?.(2, 2, hits);
+  assert.equal(hits.pressed.size, 1);
+  const guess = idle();
+  const blurdle = start("blurdle-8");
+  blurdle.tap?.(80, 40, guess);
+  assert.equal(guess.fire, false);
+  blurdle.tap?.(120, 100, guess);
+  assert.equal(guess.fire, true);
+});

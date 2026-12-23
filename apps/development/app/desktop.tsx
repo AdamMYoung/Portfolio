@@ -88,8 +88,6 @@ export type Panel = {
   width?: number;
   height?: number;
   modal?: boolean;
-  /** Hide the icon and window on touch-only devices (no real keyboard/mouse). */
-  disableOnTouch?: boolean;
 };
 
 /** Lives in the root layout, so it (and every open window) survives moving
@@ -170,7 +168,7 @@ function IconColumn({
   return (
     <ul className={`rd-desktop__icons${className ? ` ${className}` : ""}`} aria-label={label}>
       {panels.map((p) => (
-        <li key={p.id} className={p.disableOnTouch ? "rd-desktop__icon--touch-hide" : undefined}>
+        <li key={p.id}>
           <DesktopIcon icon={p.icon} label={p.title} onOpen={() => onOpen(p)} />
         </li>
       ))}
@@ -411,8 +409,6 @@ function DesktopInner({
     id: p.id,
     label: p.title,
     icon: p.icon,
-    // Hidden on touch devices, like the desktop icon.
-    className: p.disableOnTouch ? "rd-desktop__icon--touch-hide" : undefined,
     onSelect: () => openPanel(p),
   });
   const inGroup = (g: NonNullable<Panel["group"]>) =>
@@ -491,11 +487,7 @@ function DesktopInner({
                 height={p.height}
                 modal={p.modal}
                 className={
-                  [
-                    p.disableOnTouch && "rd-window--touch-hide",
-                    p.bare && "rd-window--bare",
-                    p.dark && "rd-window--dark",
-                  ]
+                  [p.bare && "rd-window--bare", p.dark && "rd-window--dark"]
                     .filter(Boolean)
                     .join(" ") || undefined
                 }

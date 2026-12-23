@@ -13,7 +13,8 @@ export default function SpaceInvaders() {
     <GameShell
       title="Vector Invaders"
       instructions="Arrow keys to move · Space to fire · P to pause"
-      touchControls="horizontal"
+      touchControls="slider"
+      fire="Fire"
       aspect={1.35}
       create={createInvaders}
     />

@@ -43,7 +43,8 @@ export const goldenHour: Cartridge = {
     "centre the subject, press space",
     "rarer things are worth more",
   ],
-  touch: "dpad",
+  touch: "stick",
+  fire: "Snap",
   rgb: "45, 226, 230",
   start(cab) {
     let x = W / 2;

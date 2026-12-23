@@ -35,7 +35,8 @@ export const peakBagger: Cartridge = {
   blurb: "Bounce up the fells, bag real summits, eat mint cake.",
   controls: "Left and right to steer · Space eats a mint cake for a boost · P to pause",
   howTo: ["steer left and right", "pink ledges crumble", "space: eat mint cake, go up"],
-  touch: "horizontal",
+  touch: "slider",
+  fire: "Boost",
   unit: "m",
   rgb: "94, 234, 141",
   start(cab) {

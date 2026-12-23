@@ -16,6 +16,9 @@ export type Cabinet = {
 export type Run = {
   tick: (dt: number, input: InputState) => void;
   draw: (p: Painter) => void;
+  /** The screen was tapped or clicked here, in its own pixels. Usually turned
+   *  into the key press that does the same. */
+  tap?: (x: number, y: number, input: InputState) => void;
 };
 
 export type Cartridge = {
@@ -27,7 +30,9 @@ export type Cartridge = {
   controls: string;
   /** Two or three short lines for the title screen (39 characters at most). */
   howTo: string[];
-  touch: "dpad" | "horizontal";
+  touch: "slider" | "stick" | "tap";
+  /** What Space does, for the big button on a touch screen. */
+  fire?: string;
   unit?: string;
   /** The label's colour, as r, g, b. */
   rgb: string;

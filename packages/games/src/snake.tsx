@@ -11,7 +11,7 @@ export default function Snake() {
     <GameShell
       title="Neon Snake"
       instructions="Arrow keys or WASD to steer · P to pause · Space to restart"
-      touchControls="dpad"
+      touchControls="swipe"
       aspect={1}
       create={createSnake}
     />

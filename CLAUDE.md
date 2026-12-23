@@ -18,7 +18,8 @@ just-published versions; pick an older release rather than bypassing it.
 - `packages/crt` (`@portfolio/crt`) — CSS-only CRT + synthwave stage.
 - `packages/ui` (`@portfolio/ui`) — retro window manager / desktop kit.
 - `packages/games` (`@portfolio/games`) — PixiJS easter eggs, one lazy module each, plus
-  `src/arcade/`: 160×144 canvas carts (`Cartridge`), no Pixi, one per project. Run `yarn test` after
+  `src/arcade/`: 160×144 canvas carts (`Cartridge`), no Pixi, one per project. A cart names its thumb
+  control (`touch`: slider, stick or tap) and big button (`fire`). Run `yarn test` after
   changing one: the tests mash every cart's buttons.
 - `packages/blog` (`@portfolio/blog`) — the blog's Markdown pipeline (unified: GFM,
   highlight, heading ids), frontmatter parser, post loader, `PostArticle` and `.blog-*`

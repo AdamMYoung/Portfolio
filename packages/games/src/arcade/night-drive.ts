@@ -13,7 +13,8 @@ export const nightDrive: Cartridge = {
   blurb: "It was in the basement the whole time.",
   controls: "Left and right to steer · Space for the nitro · P to pause",
   howTo: ["steer. overtake. don't crash", "space: nitro, if you dare", "there is no finish line"],
-  touch: "horizontal",
+  touch: "slider",
+  fire: "Nitro",
   unit: "km",
   rgb: "255, 46, 151",
   start(cab) {

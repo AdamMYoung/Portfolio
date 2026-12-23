@@ -63,61 +63,176 @@
   color: var(--color-phosphor-dim);
 }
 
-/* on-screen controls (touch) */
-.pg-dpad {
+/* ---- On-screen controls, for thumbs ------------------------------------ */
+.pg-pad {
   display: none;
-  gap: var(--space-2);
-  align-self: center;
-  margin-top: var(--space-2);
+  align-items: stretch;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+.pg-pad,
+.pg-game__stage {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 @media (hover: none) {
-  .pg-dpad {
-    display: grid;
+  .pg-pad {
+    display: flex;
+  }
+  /* The buttons say what they do, so the list of keys can go. */
+  .pg-game__hint {
+    display: none;
+  }
+  .pg-game__stage {
+    touch-action: none;
+  }
+  .pg-game__bar .rd-btn {
+    min-height: 44px;
   }
 }
-.pg-dpad--horizontal {
-  grid-auto-flow: column;
-}
-.pg-dpad--dpad {
-  grid-template-columns: repeat(3, 3rem);
-  grid-template-rows: repeat(3, 3rem);
-}
-.pg-dpad__btn {
+.pg-pad__btn {
   display: grid;
   place-items: center;
-  width: 3rem;
-  height: 3rem;
-  font-size: 1.1rem;
-  background: var(--rd-plastic-100);
-  border: 2px solid;
-  border-color: #fff var(--rd-bevel-dark) var(--rd-bevel-dark) #fff;
+  padding: 0;
+  font: 700 1.5rem / 1 var(--font-mono);
   color: #16161f;
+  background: var(--rd-plastic-100);
+  border: 3px solid;
+  border-color: #fff var(--rd-bevel-dark) var(--rd-bevel-dark) #fff;
   touch-action: none;
-  user-select: none;
 }
-.pg-dpad__btn:active {
+.pg-pad__btn:active {
   border-color: var(--rd-bevel-dark) #fff #fff var(--rd-bevel-dark);
+  filter: brightness(0.85);
 }
-.pg-dpad--dpad .pg-dpad__up {
+.pg-pad__fire {
+  flex: 1 1 0;
+  min-height: 84px;
+  font: 400 1.7rem / 1 var(--font-display);
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: var(--sw-magenta-500);
+}
+.pg-pad--tap .pg-pad__fire {
+  min-height: 60px;
+}
+
+/* The slider, and the stick. The thumb sits at --x, --y (-1 to 1). */
+.pg-stick {
+  --x: 0;
+  --y: 0;
+  position: relative;
+  flex: 2 1 0;
+  height: 84px;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 1px), rgba(var(--glow-rgb), 0.5) 0 calc(50% + 1px), transparent 0),
+    #05010f;
+  border: 3px solid;
+  border-color: var(--rd-bevel-dark) var(--rd-bevel-light) var(--rd-bevel-light) var(--rd-bevel-dark);
+  touch-action: none;
+}
+.pg-stick::before,
+.pg-stick::after {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 1.3rem;
+  color: rgba(var(--glow-rgb), 0.7);
+}
+.pg-stick::before {
+  content: "◀";
+  left: 10px;
+}
+.pg-stick::after {
+  content: "▶";
+  right: 10px;
+}
+.pg-stick__thumb {
+  position: absolute;
+  z-index: 1;
+  width: 64px;
+  height: 64px;
+  margin: -32px;
+  background: repeating-linear-gradient(90deg, transparent 0 6px, rgba(0, 0, 0, 0.22) 6px 8px) center /
+      32px 50% no-repeat,
+    var(--rd-plastic-100);
+  border: 3px solid;
+  border-color: #fff var(--rd-bevel-dark) var(--rd-bevel-dark) #fff;
+  /* Its travel is the track less the thumb. */
+  left: calc(50% + var(--x) * (50% - 38px));
+  top: calc(50% + var(--y) * (50% - 38px));
+}
+.pg-stick--both {
+  flex: 0 0 156px;
+  height: 156px;
+  border-radius: 50%;
+}
+.pg-stick--both .pg-stick__thumb {
+  border-radius: 50%;
+}
+
+.pg-pad--swipe {
+  justify-content: center;
+}
+.pg-pad__cross {
+  display: grid;
+  grid-template: repeat(2, 64px) / repeat(3, minmax(64px, 104px));
+  gap: 6px;
+}
+.pg-pad__up {
   grid-area: 1 / 2;
 }
-.pg-dpad--dpad .pg-dpad__left {
+.pg-pad__left {
   grid-area: 2 / 1;
 }
-.pg-dpad--dpad .pg-dpad__fire {
+.pg-pad__down {
   grid-area: 2 / 2;
-  background: var(--sw-magenta-500);
-  color: #fff;
 }
-.pg-dpad--dpad .pg-dpad__right {
+.pg-pad__right {
   grid-area: 2 / 3;
 }
-.pg-dpad--dpad .pg-dpad__down {
-  grid-area: 3 / 2;
-}
-.pg-dpad--horizontal .pg-dpad__fire {
-  background: var(--sw-magenta-500);
-  color: #fff;
+
+/* A phone on its side: controls either side of the screen, under the thumbs. */
+@media (hover: none) and (orientation: landscape) and (max-height: 520px) {
+  .pg-game {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .pg-game__stage {
+    grid-area: 1 / 2 / 3 / 3;
+    height: 100%;
+  }
+  .pg-game__status {
+    grid-area: 2 / 1;
+    font-size: var(--text-xs);
+  }
+  .pg-game__bar {
+    grid-area: 2 / 3;
+    gap: var(--space-1);
+  }
+  .pg-pad {
+    display: contents;
+  }
+  .pg-stick,
+  .pg-pad__cross {
+    grid-area: 1 / 1;
+  }
+  .pg-pad__cross {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pg-stick--both {
+    justify-self: center;
+    width: 140px;
+    height: 140px;
+  }
+  .pg-pad__fire {
+    grid-area: 1 / 3;
+    align-self: center;
+    width: 100%;
+  }
 }
 
 /* ---- The 8-bit cabinet --------------------------------------------- */

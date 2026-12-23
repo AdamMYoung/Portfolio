@@ -90,16 +90,6 @@
   color: var(--color-phosphor-dim);
 }
 
-/* Some diversions (the keyboard-driven games) are hidden on touch-only
-   devices — no real pointer/keyboard, and the PixiJS chunk they'd load
-   is never fetched. Passive ones (Matrix, the hacker console) stay. */
-@media (hover: none), (pointer: coarse) {
-  .rd-desktop__icon--touch-hide,
-  .rd-window--touch-hide {
-    display: none !important;
-  }
-}
-
 /* ---- Desktop icons ------------------------------------------------- */
 .rd-icon {
   display: grid;

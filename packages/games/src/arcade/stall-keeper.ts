@@ -16,7 +16,8 @@ export const stallKeeper: Cartridge = {
   blurb: "Catch what's handmade. Let the factory stuff hit the floor.",
   controls: "Left and right to move the basket · Space to dash · P to pause",
   howTo: ["catch pots, yarn, candles, mugs", "dodge barcodes and robots", "streaks are worth more"],
-  touch: "horizontal",
+  touch: "slider",
+  fire: "Dash",
   rgb: "255, 178, 87",
   start(cab) {
     let x = W / 2;

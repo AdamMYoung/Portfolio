@@ -28,6 +28,7 @@ const ctx: Ctx = {
   hiddenThemes: ["hotdog"],
   theme: "synthwave",
   now: new Date("2026-12-21T10:00:00Z"),
+  secrets: [{ id: "basement", name: "Downstairs", hint: "look down", found: false }],
 };
 const session = () =>
   newSession(makeFs({ "about.md": "# About\nHello there", "blog/first.md": "# First\nline two" }));
@@ -138,4 +139,24 @@ test("tab completion: commands and paths", () => {
   const many = complete("c", s);
   assert.ok(many.options.includes("cat") && many.options.includes("cd"));
   assert.equal(complete("cat .sec", s).line, "cat .secret ");
+});
+
+test("the floppy only mounts once the basement is open, and its secret decodes", () => {
+  const s = newSession(makeFs());
+  assert.match(run("mount /dev/fd0", s, ctx).out.join(), /no medium/);
+  const open: Ctx = { ...ctx, secrets: ctx.secrets.map((x) => ({ ...x, found: true })) };
+  assert.equal(run("mount /dev/fd0", s, open).mounted, true);
+  assert.doesNotMatch(run("cat /mnt/floppy/secret.txt", s, open).out.join(), /clock/);
+  assert.match(run("rot13 /mnt/floppy/secret.txt", s, open).out.join(), /clock.*seven times/);
+});
+
+test("secrets lists hints without giving the names away; the fork bomb crashes", () => {
+  const s = newSession(makeFs());
+  const out = run("secrets", s, ctx).out.join("\n");
+  assert.match(out, /Found 0 of 1/);
+  assert.match(out, /look down/);
+  assert.doesNotMatch(out, /Downstairs/);
+  assert.equal(run(":(){ :|:& };:", s, ctx).crash, true);
+  assert.equal(run("meow", s, ctx).cat, true);
+  assert.doesNotMatch(run("help", s, ctx).out.join(), /secrets|mount|meow/);
 });

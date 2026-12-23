@@ -4,6 +4,7 @@ import Contact, { meta as contact } from "@/content/contact.mdx";
 import Privacy, { meta as privacy } from "@/content/privacy.mdx";
 import type { Panel } from "./desktop";
 import { Jukebox } from "./jukebox";
+import { PanelPage } from "./panel-page";
 import { ProjectsPanel } from "./projects-panel";
 import { BLOG_ID, JUKEBOX_ENABLED } from "./routes";
 
@@ -12,43 +13,78 @@ const ALL: Panel[] = [
     id: "about",
     title: about.title,
     icon: about.icon ?? "👤",
-    node: <About />,
-    width: 520,
-    height: 460,
+    node: (
+      <PanelPage id="about">
+        <div className="blog-prose">
+          <About />
+        </div>
+      </PanelPage>
+    ),
+    bare: true,
+    width: 560,
+    height: 500,
   },
   {
     id: "projects",
     title: "Projects",
     icon: "🗂️",
-    node: <ProjectsPanel />,
-    width: 560,
-    height: 520,
+    node: (
+      <PanelPage id="projects">
+        <h1 className="blog-heading">Projects</h1>
+        <p className="blog-intro">Things I've built. Each one has a game in the arcade.</p>
+        <ProjectsPanel />
+      </PanelPage>
+    ),
+    bare: true,
+    width: 680,
+    height: 580,
   },
   {
     id: "careers",
     title: careers.title,
     icon: careers.icon ?? "💼",
-    node: <Careers />,
-    width: 560,
-    height: 520,
+    node: (
+      <PanelPage id="careers">
+        <div className="blog-prose">
+          <Careers />
+        </div>
+      </PanelPage>
+    ),
+    bare: true,
+    width: 640,
+    height: 560,
   },
   {
     id: "contact",
     title: contact.title,
     icon: contact.icon ?? "✉️",
-    node: <Contact />,
-    width: 480,
-    height: 420,
+    node: (
+      <PanelPage id="contact">
+        <div className="blog-prose">
+          <Contact />
+        </div>
+      </PanelPage>
+    ),
+    bare: true,
+    width: 560,
+    height: 460,
   },
   {
     // Start menu only: it's there to be found, not to take a desktop icon.
     id: "privacy",
     title: privacy.title,
     icon: privacy.icon ?? "🔒",
-    node: <Privacy />,
+    node: (
+      <PanelPage id="privacy">
+        <div className="blog-prose">
+          <Privacy />
+        </div>
+      </PanelPage>
+    ),
+    bare: true,
     desktop: false,
-    width: 560,
-    height: 520,
+    width: 600,
+    height: 560,
   },
   {
     // The body is whichever blog page is current: see Desktop.
@@ -70,6 +106,17 @@ const ALL: Panel[] = [
     aliases: ["term", "shell", "console"],
     width: 640,
     height: 420,
+  },
+  {
+    id: "browser",
+    title: "Nightscape",
+    icon: "🌐",
+    app: "browser",
+    group: "programs",
+    bare: true,
+    aliases: ["web", "www", "internet", "netscape", "nightscape", "navigator"],
+    width: 860,
+    height: 600,
   },
   {
     id: "notepad",
@@ -128,6 +175,42 @@ const ALL: Panel[] = [
     height: 400,
   },
   {
+    // Start menu and Alt+/ only.
+    id: "shortcuts",
+    title: "Shortcuts",
+    icon: "⌨️",
+    app: "shortcuts",
+    group: "programs",
+    desktop: false,
+    dark: true,
+    aliases: ["keys", "keyboard"],
+    width: 460,
+    height: 480,
+  },
+  {
+    id: "trophies",
+    title: "Secrets",
+    icon: "🗝️",
+    app: "trophies",
+    group: "diversions",
+    desktop: false,
+    dark: true,
+    secret: true,
+    width: 480,
+    height: 520,
+  },
+  {
+    id: "arcade",
+    title: "Arcade",
+    icon: "🕹️",
+    app: "arcade",
+    side: "right",
+    dark: true,
+    aliases: ["games", "cabinet"],
+    width: 660,
+    height: 620,
+  },
+  {
     id: "jukebox",
     title: "Jukebox",
     icon: "📻",
@@ -141,6 +224,7 @@ const ALL: Panel[] = [
     title: "Neon Snake",
     icon: "🐍",
     app: "snake",
+    dark: true,
     side: "right",
     width: 430,
     height: 540,
@@ -151,6 +235,7 @@ const ALL: Panel[] = [
     title: "Vector Invaders",
     icon: "👾",
     app: "invaders",
+    dark: true,
     side: "right",
     width: 520,
     height: 540,

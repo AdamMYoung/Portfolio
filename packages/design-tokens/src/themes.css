@@ -127,3 +127,28 @@
   --grid-color: rgba(255, 230, 0, 0.6);
   --grid-glow: rgba(255, 26, 26, 0.5);
 }
+
+/* Hidden: the reward for finding every secret. */
+:root[data-theme="vapor"] {
+  --sw-void-900: #12061f;
+  --sw-void-800: #1e0b33;
+  --sw-void-700: #32154f;
+  --sw-void-600: #48206e;
+  --sw-cyan-200: #ffe6fb;
+  --sw-cyan-300: #b8f5ff;
+  --sw-cyan-400: #7df9ff;
+  --sw-magenta-500: #ff71ce;
+  --sw-magenta-400: #ff9de0;
+  --sw-purple-500: #7a4bff;
+  --sw-purple-400: #b967ff;
+  --sw-sun-top: #fffb96;
+  --sw-sun-mid: #ff71ce;
+  --sw-sun-low: #7df9ff;
+  --window-link: #8a1f9c;
+  --color-screen: #1b0d2e;
+  --color-phosphor-dim: #c79be0;
+  --glow-rgb: 125, 249, 255;
+  --accent-rgb: 255, 113, 206;
+  --grid-color: rgba(125, 249, 255, 0.6);
+  --grid-glow: rgba(255, 113, 206, 0.5);
+}

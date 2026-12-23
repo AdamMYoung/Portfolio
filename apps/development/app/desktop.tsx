@@ -2,6 +2,7 @@
 
 import { CrtScreen, CrtStage, FullscreenToggle, MotionToggle, useFullscreen } from "@portfolio/crt";
 import { getTheme, setTheme, THEME_EVENT, THEMES } from "@portfolio/design-tokens";
+import { insertCart } from "@portfolio/games/arcade/slot";
 import {
   DesktopIcon,
   type MenuItem,
@@ -17,6 +18,7 @@ import {
   type ComponentType,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
   useEffect,
   useRef,
   useState,
@@ -25,7 +27,11 @@ import {
 import { capture } from "./consent";
 import { CookieSettingsButton } from "./cookie-banner";
 import { type DesktopApi, DesktopContext } from "./desktop-context";
+import { trackPointer } from "./glow";
 import { BLOG_ID, hasRoute, isBlogPath, panelAt, pathOf, titleOf } from "./routes";
+import { findSecret, found, NONE, onSecret } from "./secrets";
+import { SecretsLayer } from "./secrets-layer";
+import { useShortcuts } from "./shortcuts";
 
 const AppLoading = () => (
   <p className="pg-game__status" role="status">
@@ -43,6 +49,10 @@ const APPS: Record<string, ComponentType> = {
   }),
   matrix: dynamic(() => import("@portfolio/games/matrix"), { ssr: false, loading: AppLoading }),
   hacker: dynamic(() => import("@portfolio/games/hacker"), { ssr: false, loading: AppLoading }),
+  arcade: dynamic(() => import("./programs/arcade"), { ssr: false, loading: AppLoading }),
+  browser: dynamic(() => import("./programs/browser"), { ssr: false, loading: AppLoading }),
+  shortcuts: dynamic(() => import("./programs/shortcuts"), { ssr: false, loading: AppLoading }),
+  trophies: dynamic(() => import("./programs/trophies"), { ssr: false, loading: AppLoading }),
   // The built-in programs: lazy too, so none of them is in the first load.
   terminal: dynamic(() => import("./programs/terminal"), { ssr: false, loading: AppLoading }),
   notepad: dynamic(() => import("./programs/notepad"), { ssr: false, loading: AppLoading }),
@@ -68,6 +78,10 @@ export type Panel = {
   desktop?: boolean;
   /** Window body without padding or the light plastic (terminal, editor…). */
   bare?: boolean;
+  /** Dark body instead of plastic, padding kept (the games). */
+  dark?: boolean;
+  /** Not in the start menu until something hidden has been found. */
+  secret?: boolean;
   /** Other names the terminal's `open` accepts. */
   aliases?: string[];
   width?: number;
@@ -177,7 +191,9 @@ function useUrlSync(
   focusedId: string | null,
   onBlog: boolean,
   open: (id: string) => void,
-  close: (id: string) => void
+  close: (id: string) => void,
+  /** A blog page to land on next time the Blog window takes the focus. */
+  wanted: RefObject<string | null>
 ) {
   const router = useRouter();
   const openRef = useRef(open);
@@ -189,6 +205,12 @@ function useUrlSync(
     const id = focusedId ?? "about";
     const here = window.location.pathname;
     if (id === BLOG_ID) {
+      const to = wanted.current;
+      wanted.current = null;
+      if (to && to !== here) {
+        router.push(to, { scroll: false });
+        return;
+      }
       if (isBlogPath(here)) {
         // Back onto the post that was left open: no navigation, so no new title.
         if (here === reading.current.path) document.title = reading.current.title;
@@ -213,7 +235,7 @@ function useUrlSync(
     // already correct but the title still that of the previous panel.
     if (here !== path) window.history.pushState(null, "", path);
     document.title = titleOf(id);
-  }, [focusedId, onBlog, router]);
+  }, [focusedId, onBlog, router, wanted]);
 
   // Back out of the blog altogether and its page is unmounted: close its window.
   const wasOnBlog = useRef(onBlog);
@@ -232,14 +254,17 @@ function useUrlSync(
   }, []);
 }
 
-/** The Blog window's body. Its links stay on the desktop: blog pages swap in
- *  place and links to other panels open their window, all without a reload. */
-function BlogView({
+/** The body of a window that is a page of the site (the blog and the MDX pages).
+ *  Its links stay on the desktop: blog pages swap in place and links to other
+ *  panels open their window, all without a reload. */
+function PageView({
   children,
   onOpenPanel,
+  onOpenPath,
 }: {
   children: ReactNode;
   onOpenPanel: (id: string) => void;
+  onOpenPath: (path: string) => void;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -263,16 +288,28 @@ function BlogView({
     // Files under /blog (the feed, images) are ordinary links.
     if (!id || /\.\w+$/.test(a.pathname)) return;
     e.preventDefault();
-    if (id === BLOG_ID) router.push(a.pathname + a.hash, { scroll: false });
-    else onOpenPanel(id);
+    if (id !== BLOG_ID) onOpenPanel(id);
+    else if (isBlogPath(window.location.pathname))
+      router.push(a.pathname + a.hash, { scroll: false });
+    else onOpenPath(a.pathname);
   };
 
   return (
-    <div ref={ref} className="blog-window" onClickCapture={onClickCapture}>
+    <div
+      ref={ref}
+      className="blog-window"
+      onClickCapture={onClickCapture}
+      onPointerMove={trackPointer}
+    >
       {children ?? <AppLoading />}
     </div>
   );
 }
+
+const focusTitlebar = (id: string) =>
+  setTimeout(() => {
+    document.querySelector<HTMLElement>(`[data-window-id="${id}"] .rd-window__titlebar`)?.focus();
+  }, 0);
 
 function DesktopInner({
   panels,
@@ -286,7 +323,10 @@ function DesktopInner({
   /** The current blog page, or null when the page isn't one. */
   blog: ReactNode;
 }) {
-  const { open, close, focusedId, isOpen } = useWindows();
+  const { open, close, focus, toggleMinimize, focusedId, isOpen, stack } = useWindows();
+  const secrets = useSyncExternalStore(onSecret, found, () => NONE);
+  const wantedPost = useRef<string | null>(null);
+  const windings = useRef(0);
   const theme = useSyncExternalStore(subscribeTheme, getTheme, () => "synthwave");
 
   useUrlSync(
@@ -298,7 +338,8 @@ function DesktopInner({
       const maximized = id === BLOG_ID && !isOpen(id);
       if (p) open({ id: p.id, title: p.title, icon: p.icon, maximized });
     },
-    close
+    close,
+    wantedPost
   );
 
   const openPanel = (p: Panel) => {
@@ -309,11 +350,7 @@ function DesktopInner({
     // several tab stops short of the content they just asked for.
     // A timeout, not rAF: rAF is paused while the tab is hidden, so a window
     // opened in a backgrounded tab would never receive focus.
-    setTimeout(() => {
-      document
-        .querySelector<HTMLElement>(`[data-window-id="${p.id}"] .rd-window__titlebar`)
-        ?.focus();
-    }, 0);
+    focusTitlebar(p.id);
     capture("panel_opened", { panel_id: p.id, panel_title: p.title });
     if (p.app) {
       capture("game_launched", { game: p.app, game_title: p.title });
@@ -332,9 +369,41 @@ function DesktopInner({
       const p = panels.find((w) => w.id === id);
       if (p) openPanel(p);
     },
+    openPath: (path) => {
+      const p = panels.find((w) => w.id === panelAt(path));
+      if (!p) return;
+      if (p.id === BLOG_ID) wantedPost.current = path;
+      openPanel(p);
+    },
     fullscreen,
     toggleFullscreen,
     powerOff,
+  };
+
+  useShortcuts({
+    icons: left.map((p) => p.id),
+    openPanel: api.openPanel,
+    toggleFullscreen,
+    focusedId,
+    close,
+    minimize: toggleMinimize,
+    next: () => {
+      const id = stack[0]?.id;
+      if (!id || (stack.length === 1 && id === focusedId)) return;
+      focus(id);
+      focusTitlebar(id);
+    },
+  });
+
+  // The clock tells the date when pressed. Seven presses do something else,
+  // for anyone who has read the floppy (see secrets.ts).
+  const windClock = () => {
+    windings.current++;
+    if (windings.current < 7 || !secrets.includes("floppy")) return;
+    windings.current = 0;
+    findSecret("nightdrive");
+    insertCart("night-drive");
+    api.openPanel("arcade");
   };
 
   const entry = (p: Panel): MenuItem => ({
@@ -346,7 +415,11 @@ function DesktopInner({
     onSelect: () => openPanel(p),
   });
   const inGroup = (g: NonNullable<Panel["group"]>) =>
-    panels.filter((p) => (p.group ?? (p.side === "right" ? "diversions" : "portfolio")) === g);
+    panels.filter(
+      (p) =>
+        (!p.secret || secrets.length > 0) &&
+        (p.group ?? (p.side === "right" ? "diversions" : "portfolio")) === g
+    );
   const menu: MenuItem[] = [
     { id: "portfolio", label: "Portfolio", icon: "🗂️", children: inGroup("portfolio").map(entry) },
     { id: "programs", label: "Programs", icon: "💾", children: inGroup("programs").map(entry) },
@@ -377,6 +450,13 @@ function DesktopInner({
       icon: "🖥️",
       checked: fullscreen,
       onSelect: toggleFullscreen,
+    },
+    {
+      id: "shortcuts-menu",
+      label: "Keyboard shortcuts",
+      icon: "⌨️",
+      hint: "Alt+/",
+      onSelect: () => api.openPanel("shortcuts"),
     },
     { type: "separator", id: "sep-2" },
     { id: "shutdown", label: "Shut down…", icon: "⏻", onSelect: powerOff },
@@ -410,24 +490,33 @@ function DesktopInner({
                 height={p.height}
                 modal={p.modal}
                 className={
-                  [p.disableOnTouch && "rd-window--touch-hide", p.bare && "rd-window--bare"]
+                  [
+                    p.disableOnTouch && "rd-window--touch-hide",
+                    p.bare && "rd-window--bare",
+                    p.dark && "rd-window--dark",
+                  ]
                     .filter(Boolean)
                     .join(" ") || undefined
                 }
               >
                 {p.id === BLOG_ID ? (
-                  <BlogView onOpenPanel={api.openPanel}>{blog}</BlogView>
+                  <PageView onOpenPanel={api.openPanel} onOpenPath={api.openPath}>
+                    {blog}
+                  </PageView>
                 ) : App ? (
                   <App />
                 ) : (
-                  <div className="panel-read">{p.node}</div>
+                  <PageView onOpenPanel={api.openPanel} onOpenPath={api.openPath}>
+                    {p.node}
+                  </PageView>
                 )}
               </Window>
             );
           })}
+          <SecretsLayer onOpenPanel={api.openPanel} />
         </div>
 
-        <Taskbar brand="AY//OS" start={<StartMenu items={menu} />} />
+        <Taskbar brand="AY//OS" start={<StartMenu items={menu} />} onClock={windClock} />
       </div>
     </DesktopContext>
   );

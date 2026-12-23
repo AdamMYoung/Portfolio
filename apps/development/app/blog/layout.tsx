@@ -1,4 +1,3 @@
-import "@portfolio/blog/styles.css";
 import { FigurePlayer } from "@portfolio/blog/figure-player";
 import type { Metadata } from "next";
 import Link from "next/link";

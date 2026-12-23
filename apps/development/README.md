@@ -13,6 +13,8 @@ retro desktop inside it.
 | `/projects`                                 | Projects (TrailWise, ByHand, Chronicle, the photography site, Blurdle) |
 | `/contact`                                  | Contact                                                                |
 | `/privacy`                                  | Privacy (start menu and cookie banner)                                 |
+| `/browser`                                  | Nightscape Navigator, the web browser                                  |
+| `/arcade`                                   | The 8-bit games, one per project                                       |
 | `/snake`, `/invaders`, `/matrix`, `/hacker` | Easter eggs                                                            |
 
 Every panel has its own statically generated URL and opens as a window on the
@@ -42,7 +44,21 @@ JSON-LD all read.
   pages, projects and blog posts (fetched from `/terminal-fs.json` on first open), `ls cd cat tree
   grep echo mkdir touch rm history open theme fullscreen poweroff …`, tab completion, and hidden
   things (try `sudo`, `rm -rf /`, `ls -a`, the Konami code).
-- **Themes**: synthwave, amber, green, ice, mono (+ one hidden). `theme <name>` in the terminal,
+- **Web browser** (`app/programs/browser`): tabs, history, and three kinds of page: made-up `.ay`
+  sites (`pages.tsx`), my real sites in an iframe, and Wayback Machine captures for anything else (its
+  own text plays it straight and never mentions that; the privacy page does).
+  `nav.ts` (pure, tested) decides which. The slowness is acted out: a page can't throttle another
+  site's traffic, so the view is uncovered strip by strip at the chosen modem's pace. A framed site
+  must be in `frame-src` here (`security-headers.mjs`) and allow this origin in its own
+  `frame-ancestors`; the ones that don't get a "refused" page with a link.
+- **Arcade** (`app/programs/arcade.tsx`, games in `packages/games/src/arcade`): `project-extras.ts`
+  ties each project to its game, sprite and `.ay` page.
+- **Keyboard shortcuts** (`app/shortcuts.ts`): all Alt plus a key; Alt+/ lists them.
+- **Secrets** (`app/secrets.ts` is the list and spoils them all): kept in localStorage, announced by
+  `secrets-layer.tsx`, listed in the start menu once one has been found.
+- **Pages** share the blog's surface through `app/panel-page.tsx`; each has an accent in
+  `globals.css`. Cards light up under the pointer (`app/glow.ts`).
+- **Themes**: synthwave, amber, green, ice, mono (+ two hidden). `theme <name>` in the terminal,
   Display, or the start menu; saved in localStorage and applied before first paint.
 - **Cookie banner** is a fixed overlay; it never resizes the monitor.
 

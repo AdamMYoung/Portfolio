@@ -56,6 +56,11 @@
     color: var(--color-phosphor);
     text-decoration: none;
   }
+  .blog-nav a[aria-current="page"] {
+    color: #fff;
+    text-shadow: 0 0 10px rgb(var(--accent-rgb));
+    box-shadow: 0 2px 0 rgb(var(--accent-rgb));
+  }
   .blog-nav a:hover {
     color: #fff;
     text-decoration: underline;

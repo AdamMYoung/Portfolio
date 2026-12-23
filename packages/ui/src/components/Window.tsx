@@ -310,6 +310,7 @@ export function Window({
               <button
                 type="button"
                 className="rd-window__btn"
+                data-window-max=""
                 onClick={toggleMaximize}
                 aria-pressed={maximized}
                 aria-label={maximized ? `Restore ${title}` : `Maximise ${title}`}

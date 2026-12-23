@@ -53,6 +53,18 @@ const ALL: Route[] = [
     index: true,
   },
   { id: "jukebox", path: "/jukebox", title: "Jukebox", description: "Synthwave on the desktop." },
+  {
+    id: "browser",
+    path: "/browser",
+    title: "Nightscape Navigator",
+    description: "The web browser on Adam Young's desktop.",
+  },
+  {
+    id: "arcade",
+    path: "/arcade",
+    title: "Arcade",
+    description: "8-bit games, one for each thing Adam Young has built.",
+  },
   { id: "snake", path: "/snake", title: "Neon Snake", description: "Snake, in neon." },
   {
     id: "invaders",

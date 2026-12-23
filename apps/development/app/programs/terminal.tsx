@@ -5,6 +5,8 @@ import { useWindows } from "@portfolio/ui";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { capture } from "../consent";
 import { useDesktop } from "../desktop-context";
+import { CAT_EVENT, CRASH_EVENT, findSecret, found, SECRETS } from "../secrets";
+import { loadFiles } from "../site-files";
 import {
   type Ctx,
   complete,
@@ -20,15 +22,6 @@ import {
 } from "../terminal/core";
 
 type Line = { id: number; text: string; input?: boolean };
-
-/** The real files (about, projects, blog) are fetched once, on first launch. */
-let realFiles: Promise<Record<string, string>> | null = null;
-const loadFiles = () => {
-  realFiles ??= fetch("/terminal-fs.json")
-    .then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : {}))
-    .catch(() => ({}));
-  return realFiles;
-};
 
 const BANNER = ["AY//OS 1.0 — type `help`. Tab completes. There are secrets.", ""];
 
@@ -75,6 +68,7 @@ export default function Terminal() {
     hiddenThemes: HIDDEN_THEMES.map((t) => t.id),
     theme: getTheme(),
     now: new Date(),
+    secrets: SECRETS.map((x) => ({ ...x, found: found().includes(x.id) })),
   });
 
   const apply = (r: Result) => {
@@ -88,7 +82,12 @@ export default function Terminal() {
       desktop.powerOff();
       setTimeout(desktop.powerOff, 2200);
     }
-    if (r.konami) capture("easter_egg", { name: "konami" });
+    if (r.cat) window.dispatchEvent(new Event(CAT_EVENT));
+    if (r.crash) window.dispatchEvent(new Event(CRASH_EVENT));
+    if (r.konami) findSecret("konami");
+    if (r.prank) findSecret("rmrf");
+    if (r.crash) findSecret("bsod");
+    if (r.mounted) findSecret("floppy");
     if (r.exit) close("terminal");
   };
 

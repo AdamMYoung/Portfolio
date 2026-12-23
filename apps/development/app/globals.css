@@ -3,6 +3,7 @@
 @import "@portfolio/crt/styles.css";
 @import "@portfolio/ui/styles.css";
 @import "@portfolio/games/styles.css";
+@import "@portfolio/blog/styles.css";
 
 /* Wire next/font output into the token variables (set on <html> in layout). */
 :root {
@@ -83,56 +84,500 @@ body {
   }
 }
 
-/* ---- A panel of text, filling the desktop: a readable column, not the full
-   width of the screen ------------------------------------------------ */
-.rd-window--max .panel-read {
-  max-width: 52rem;
-  margin-inline: auto;
-  padding-block: var(--space-6);
+/* ---- Pages (About, Projects, Careers, Contact, Privacy) --------------
+   They sit on the blog's own surface (.blog-shell); each has its own accent.
+   Only in the default theme: the others are about having one palette. */
+:root:not([data-theme]) .page--about {
+  --accent-rgb: 123, 47, 247;
+}
+:root:not([data-theme]) .page--projects {
+  --accent-rgb: 45, 150, 230;
+}
+:root:not([data-theme]) .page--careers {
+  --accent-rgb: 255, 128, 60;
+}
+:root:not([data-theme]) .page--contact {
+  --accent-rgb: 40, 200, 140;
+}
+.page {
+  --color-accent: rgb(var(--accent-rgb));
+}
+.page .blog-prose h1 {
+  margin: 0 0 var(--space-4);
+  font: 400 var(--text-2xl) / 1.05 var(--font-display);
+  color: #fff;
+  text-shadow:
+    0 0 6px var(--color-accent-2),
+    0 0 18px var(--color-accent);
 }
 
-/* ---- Projects window body ---------------------------------------- */
+/* One colour each, for a project's card, its .ay page and its cartridge. */
+[class*="accent--"] {
+  --card-rgb: var(--accent-rgb);
+}
+:root:not([data-theme]) .accent--trailwise {
+  --card-rgb: 94, 234, 141;
+}
+:root:not([data-theme]) .accent--byhand {
+  --card-rgb: 255, 178, 87;
+}
+:root:not([data-theme]) .accent--chronicle {
+  --card-rgb: 178, 140, 255;
+}
+:root:not([data-theme]) .accent--photography {
+  --card-rgb: 45, 226, 230;
+}
+:root:not([data-theme]) .accent--blurdle {
+  --card-rgb: 255, 92, 200;
+}
+
+/* ---- Cards that follow the pointer -------------------------------------
+   glow.ts sets --mx/--my (where the pointer is) and --lean-x/-y (-1 to 1). */
+.glow,
+.blog-shell .blog-card,
+.page--contact .blog-prose li {
+  position: relative;
+  border: 1px solid rgba(var(--card-rgb, var(--accent-rgb)), 0.35);
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(rgba(var(--card-rgb, var(--accent-rgb)), 0.09), transparent 9rem),
+    rgba(5, 1, 15, 0.55);
+  transition:
+    transform var(--dur-med) var(--ease-crt),
+    border-color var(--dur-fast) linear,
+    box-shadow var(--dur-med) linear;
+}
+.glow::before,
+.blog-card::before,
+.page--contact .blog-prose li::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    22rem circle at var(--mx, 50%) var(--my, 0%),
+    rgba(var(--card-rgb, var(--accent-rgb)), 0.2),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity var(--dur-med) linear;
+}
+.glow:is(:hover, :focus-within),
+.blog-shell .blog-card:is(:hover, :focus-within),
+.page--contact .blog-prose li:is(:hover, :focus-within) {
+  border-color: rgb(var(--card-rgb, var(--accent-rgb)));
+  box-shadow: 0 0 26px rgba(var(--card-rgb, var(--accent-rgb)), 0.24);
+}
+.glow:hover::before,
+.blog-card:hover::before,
+.page--contact .blog-prose li:hover::before {
+  opacity: 1;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"])
+    :is(.glow, .blog-shell .blog-card, .page--contact .blog-prose li):hover {
+    transform: perspective(1100px) rotateX(calc(var(--lean-x, 0) * 1.4deg))
+      rotateY(calc(var(--lean-y, 0) * 1.4deg));
+  }
+}
+
+/* A big heading loses its horizontal hold for a moment when it's pointed at. */
+@keyframes unhold {
+  0%,
+  100% {
+    transform: none;
+    clip-path: none;
+  }
+  20% {
+    transform: translateX(-4px) skewX(-6deg);
+    text-shadow:
+      5px 0 0 rgba(255, 46, 151, 0.8),
+      -5px 0 0 rgba(45, 226, 230, 0.8);
+  }
+  45% {
+    transform: translateX(3px);
+    clip-path: inset(0 0 45% 0);
+  }
+  60% {
+    clip-path: inset(30% 0 0 0);
+    text-shadow:
+      -4px 0 0 rgba(255, 46, 151, 0.8),
+      4px 0 0 rgba(45, 226, 230, 0.8);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"])
+    :is(.page .blog-prose h1, .blog-heading, .blog-article__title):hover {
+    animation: unhold 320ms steps(5) 1;
+  }
+}
+
+/* ---- Projects ---- */
 .projects {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: var(--space-6);
 }
-.projects__item {
-  padding-bottom: var(--space-4);
-  border-bottom: 1px dashed var(--rd-bevel-light);
+.project {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-4);
+  scroll-margin-top: var(--space-4);
 }
-.projects__item:last-child {
-  border-bottom: 0;
-}
-.projects__head {
+.project__head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
-  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
 }
-.projects__head h2 {
+.project__art {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  padding: 6px;
+  background: rgba(var(--card-rgb), 0.14);
+  border: 1px solid rgba(var(--card-rgb), 0.45);
+  border-radius: var(--radius-md);
+}
+.page .project__title {
   margin: 0;
+  font: 400 var(--text-xl) / 1.1 var(--font-display);
+}
+.rd-desktop .page .project__title a {
+  color: #fff;
+  text-decoration: none;
+  text-shadow: 0 0 14px rgba(var(--card-rgb), 0.9);
+}
+.rd-desktop .page .project__title a:hover {
+  color: rgb(var(--card-rgb));
 }
 .projects__year {
-  margin: 0;
   font-size: var(--text-xs);
-  color: var(--rd-bevel-light);
+  color: var(--color-phosphor-dim);
 }
-.projects__stack {
+.rd-desktop .page .projects__stack {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
-  list-style: none;
+  margin: 0;
   padding: 0;
-  margin: var(--space-2) 0;
+  list-style: none;
 }
-.projects__stack li {
+.rd-desktop .page .projects__stack li {
+  margin: 0;
+  padding: 1px 7px;
   font-size: var(--text-2xs);
-  padding: 2px 6px;
-  background: var(--sw-void-700);
+  list-style: none;
   color: var(--color-phosphor);
+  border: 1px solid rgba(var(--card-rgb, var(--glow-rgb)), 0.4);
   border-radius: var(--radius-sm);
+  transition: background-color var(--dur-fast) linear;
+}
+.rd-desktop .page .projects__stack li:hover {
+  color: #fff;
+  background: rgba(var(--card-rgb, var(--glow-rgb)), 0.3);
+}
+.project__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.project__btn,
+.rd-desktop .page a.project__btn {
+  padding: 4px 12px;
+  font: 600 var(--text-xs) / 1.5 var(--font-mono);
+  color: rgb(var(--card-rgb));
+  text-decoration: none;
+  background: rgba(var(--card-rgb), 0.08);
+  border: 1px solid rgba(var(--card-rgb), 0.55);
+  border-radius: var(--radius-sm);
+  cursor: var(--crt-cursor-hand, pointer);
+}
+.project__btn:hover,
+.rd-desktop .page a.project__btn:hover {
+  color: #0b0420;
+  background: rgb(var(--card-rgb));
+  box-shadow: 0 0 18px rgba(var(--card-rgb), 0.55);
+}
+@media (hover: none) {
+  .project__btn {
+    min-height: 40px;
+  }
+}
+
+/* ---- Careers: a line down the side, a lamp for each job ---- */
+.page--careers .blog-prose {
+  position: relative;
+}
+.job {
+  --card-rgb: var(--accent-rgb);
+  margin: 0 0 var(--space-6) var(--space-8);
+  padding: var(--space-4);
+}
+.job::after {
+  content: "";
+  position: absolute;
+  top: 1.6rem;
+  left: calc(-1 * var(--space-8) + 3px);
+  width: 11px;
+  height: 11px;
+  background: var(--sw-void-900);
+  border: 2px solid rgb(var(--card-rgb));
+  transition:
+    background-color var(--dur-fast) linear,
+    box-shadow var(--dur-fast) linear;
+}
+.job:first-of-type::after,
+.job:hover::after {
+  background: rgb(var(--card-rgb));
+  box-shadow: 0 0 14px rgb(var(--card-rgb));
+}
+/* The line runs from this lamp to the next. */
+.job > h2::before {
+  content: "";
+  position: absolute;
+  top: 1.2rem;
+  bottom: calc(-1 * var(--space-6) - 1.6rem);
+  left: calc(-1 * var(--space-8) + 7px);
+  width: 2px;
+  background: rgba(var(--card-rgb), 0.35);
+}
+.page--careers .job > h2 {
+  position: static;
+  margin-top: 0;
+}
+.job:last-of-type > h2::before {
+  display: none;
+}
+@media (max-width: 640px) {
+  .job {
+    margin-left: var(--space-6);
+  }
+  .job::after {
+    left: calc(-1 * var(--space-6) + 1px);
+  }
+  .job > h2::before {
+    left: calc(-1 * var(--space-6) + 5px);
+  }
+}
+
+/* ---- Contact: each line is a card, clickable all over ---- */
+.rd-desktop .page--contact .blog-prose ul {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.rd-desktop .page--contact .blog-prose li {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.page--contact .blog-prose li strong {
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(var(--accent-rgb));
+}
+.page--contact .blog-prose li a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.rd-desktop .page--contact .blog-prose li a:hover {
+  background: none;
+}
+
+/* ---- Shortcuts and Secrets ---- */
+.keys h2,
+.trophies h2 {
+  margin: var(--space-4) 0 var(--space-2);
+  font: 400 1.4rem / 1.1 var(--font-display);
+  color: #fff;
+  border: 0;
+  text-shadow: 0 0 12px var(--color-accent);
+}
+.keys section:first-child h2,
+.trophies h2 {
+  margin-top: 0;
+}
+.keys dl {
+  margin: 0;
+}
+.keys dl > div {
+  display: flex;
+  gap: var(--space-3);
+  padding: 3px 0;
+  border-bottom: 1px dashed rgba(var(--glow-rgb), 0.2);
+}
+.keys dt {
+  flex: 0 0 9.5rem;
+}
+.keys dd {
+  margin: 0;
+}
+.keys kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 6px;
+  font: 600 var(--text-xs) / 1.6 var(--font-mono);
+  text-align: center;
+  color: #16161f;
+  background: var(--rd-plastic-100);
+  border: 1px solid var(--rd-bevel-dark);
+  border-bottom-width: 3px;
+  border-radius: 3px;
+}
+.keys p {
+  font-size: var(--text-xs);
+  color: var(--color-phosphor-dim);
+}
+.rd-desktop .trophies li {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  color: var(--color-phosphor-dim);
+  border-bottom: 1px dashed rgba(var(--glow-rgb), 0.2);
+}
+.trophies__got strong {
+  color: var(--sw-amber-400);
+}
+
+/* ---- Things that turn up on the desktop ---- */
+.found-slot {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: 800;
+}
+.found {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  font: inherit;
+  text-align: left;
+  text-shadow: none;
+  color: #fff;
+  background: var(--sw-void-800);
+  border: 2px solid var(--sw-amber-400);
+  box-shadow:
+    0 0 24px rgba(255, 206, 84, 0.4),
+    6px 6px 0 rgba(0, 0, 0, 0.45);
+}
+.found__count {
+  font-size: var(--text-xs);
+  color: var(--sw-amber-400);
+}
+.found__name {
+  font: 400 1.6rem / 1 var(--font-display);
+}
+.desk-cat {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 700;
+  width: 64px;
+  height: 40px;
+  padding: 0;
+  background: none;
+  border: 0;
+  animation: cat-walk 26s linear both;
+}
+.desk-cat svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.desk-cat__a,
+.desk-cat__b {
+  animation: cat-step 0.44s steps(1) infinite;
+}
+.desk-cat__b {
+  animation-delay: -0.22s;
+}
+.desk-cat--sat {
+  animation-play-state: paused;
+}
+.desk-cat--still {
+  left: 45%;
+  animation: none;
+}
+.desk-cat__purr {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  padding: 0 6px;
+  font: 400 1.1rem / 1.3 var(--font-display);
+  white-space: nowrap;
+  color: #fff;
+  background: var(--sw-void-800);
+  border: 1px solid var(--color-accent);
+}
+@keyframes cat-walk {
+  from {
+    left: -64px;
+  }
+  to {
+    left: 100%;
+  }
+}
+@keyframes cat-step {
+  50% {
+    opacity: 0;
+  }
+}
+.bsod {
+  position: absolute;
+  inset: 0;
+  z-index: 850;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  width: 100%;
+  padding: 8%;
+  font: var(--text-md) / 1.6 var(--font-mono);
+  color: #fff;
+  text-align: left;
+  text-shadow: none;
+  background: #0000a8;
+  border: 0;
+}
+.bsod > span {
+  width: min(100%, 38rem);
+}
+.bsod .bsod__title {
+  width: auto;
+  padding: 0 10px;
+  color: #0000a8;
+  background: #b8b8b8;
+}
+.calc__display--over {
+  rotate: 180deg;
+}
+
+/* With motion off the cat has nowhere to walk: it sits (desk-cat.tsx). */
+@media (prefers-reduced-motion: reduce) {
+  .desk-cat,
+  .desk-cat svg {
+    animation: none;
+  }
+  .glow,
+  .blog-shell .blog-card,
+  .page--contact .blog-prose li {
+    transition: none;
+  }
+}
+:root[data-motion="off"] :is(.desk-cat, .desk-cat svg) {
+  animation: none;
+}
+:root[data-motion="off"]
+  :is(.glow, .blog-shell .blog-card, .page--contact .blog-prose li) {
+  transition: none;
 }
 
 /* ---- No-JS fallback -------------------------------------------- */
@@ -523,6 +968,9 @@ body {
 }
 .display__swatch--mono {
   background: linear-gradient(120deg, #444, #ddd 55%, #fff);
+}
+.display__swatch--vapor {
+  background: linear-gradient(120deg, #7a4bff, #ff71ce 55%, #7df9ff);
 }
 .display__swatch--hotdog {
   background: linear-gradient(120deg, #cc0000, #ff1a1a 55%, #ffe600);

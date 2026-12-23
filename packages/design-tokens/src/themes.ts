@@ -14,9 +14,11 @@ export const THEMES: readonly Theme[] = [
   { id: "mono", label: "Mono", blurb: "Greyscale. Very serious." },
 ];
 
-/** Not in the lists; unlocked by the Konami code, or by asking by name. */
+/** Not in the lists. Hot Dog comes from the Konami code, Vaporwave from finding every
+ *  secret; both also answer to their names. */
 export const HIDDEN_THEMES: readonly Theme[] = [
   { id: "hotdog", label: "Hot Dog", blurb: "Red and yellow. You know the one." },
+  { id: "vapor", label: "Vaporwave", blurb: "For whoever found everything." },
 ];
 
 export const THEME_STORAGE_KEY = "portfolio:theme";

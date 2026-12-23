@@ -1,6 +1,7 @@
 "use client";
 
-import { type KeyboardEvent, useReducer } from "react";
+import { type KeyboardEvent, useEffect, useReducer } from "react";
+import { findSecret } from "../secrets";
 import { type Calc, initial, type Key, keyFor, press } from "./calculator-logic";
 
 const PAD: { label: string; key: Key; wide?: boolean; kind?: "op" | "fn" }[] = [
@@ -29,6 +30,12 @@ const PAD: { label: string; key: Key; wide?: boolean; kind?: "op" | "fn" }[] = [
 export default function Calculator() {
   const [state, dispatch] = useReducer((s: Calc, k: Key) => press(s, k), initial);
 
+  // Turned over, 0.7734 says hello. Schoolchildren have known this since 1975.
+  const upside = state.display === "0.7734";
+  useEffect(() => {
+    if (upside) findSecret("upside");
+  }, [upside]);
+
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     // A focused button handles Enter/Space itself.
@@ -42,7 +49,11 @@ export default function Calculator() {
 
   return (
     <div className="calc" onKeyDown={onKeyDown}>
-      <output className="calc__display" aria-live="polite" aria-label="Result">
+      <output
+        className={`calc__display${upside ? " calc__display--over" : ""}`}
+        aria-live="polite"
+        aria-label="Result"
+      >
         {state.display}
       </output>
       <button type="button" className="calc__sqrt rd-btn" onClick={() => dispatch({ t: "sqrt" })}>

@@ -8,6 +8,8 @@ export type DesktopApi = {
   /** Everything launchable, for `open` in the terminal. */
   programs: Program[];
   openPanel: (id: string) => void;
+  /** Opens the window a site path belongs to, on that very page for the blog. */
+  openPath: (path: string) => void;
   fullscreen: boolean;
   toggleFullscreen: () => void;
   /** Presses the monitor's power button. */
@@ -21,3 +23,6 @@ export function useDesktop(): DesktopApi {
   if (!ctx) throw new Error("useDesktop must be used within <Desktop>");
   return ctx;
 }
+
+/** The same, for content that is also rendered outside the desktop (the no-JS copy). */
+export const useMaybeDesktop = () => useContext(DesktopContext);

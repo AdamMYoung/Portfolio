@@ -11,9 +11,11 @@ type Props = {
   /** Right-hand tray slot — e.g. the motion toggle. */
   tray?: ReactNode;
   brand?: string;
+  /** Each press of the clock (which also swaps the time for the date). */
+  onClock?: () => void;
 };
 
-export function Taskbar({ start, tray, brand = "AY//OS" }: Props) {
+export function Taskbar({ start, tray, brand = "AY//OS", onClock }: Props) {
   const { stack, focusedId, focus, toggleMinimize } = useWindows();
 
   return (
@@ -40,7 +42,7 @@ export function Taskbar({ start, tray, brand = "AY//OS" }: Props) {
       </ul>
       <div className="rd-taskbar__tray">
         {tray}
-        <Clock />
+        <Clock onPress={onClock} />
       </div>
     </nav>
   );

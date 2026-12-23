@@ -17,7 +17,9 @@ just-published versions; pick an older release rather than bypassing it.
   Tailwind `@theme` bridge + JS palette. The one place to change the look.
 - `packages/crt` (`@portfolio/crt`) — CSS-only CRT + synthwave stage.
 - `packages/ui` (`@portfolio/ui`) — retro window manager / desktop kit.
-- `packages/games` (`@portfolio/games`) — PixiJS easter eggs, one lazy module each.
+- `packages/games` (`@portfolio/games`) — PixiJS easter eggs, one lazy module each, plus
+  `src/arcade/`: 160×144 canvas carts (`Cartridge`), no Pixi, one per project. Run `yarn test` after
+  changing one: the tests mash every cart's buttons.
 - `packages/blog` (`@portfolio/blog`) — the blog's Markdown pipeline (unified: GFM,
   highlight, heading ids), frontmatter parser, post loader, `PostArticle` and `.blog-*`
   CSS. Shared by the blog and the editor so the editor's preview is exact. Classes: `blog-*`.
@@ -35,7 +37,7 @@ just-published versions; pick an older release rather than bypassing it.
   transpiles them via `transpilePackages`. No build step in packages.
 - Package CSS is exposed as one `./styles.css` export and `@import`ed from the
   app's `globals.css` (App Router disallows component-level global CSS). Class
-  namespaces: `crt-*`, `sw-*` (crt), `rd-*` (ui), `pg-*` (games).
+  namespaces: `crt-*`, `sw-*` (crt), `rd-*` (ui), `pg-*` (games), `nv-*` (the desktop's web browser).
 - Keep the initial JS bundle lean: content stays in Server Components; anything
   pulling PixiJS must be behind `dynamic(() => import(...), { ssr: false })`.
 - Analytics: never `import posthog from "posthog-js"` in components. Call

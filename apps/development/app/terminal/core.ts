@@ -33,6 +33,8 @@ export type Ctx = {
   hiddenThemes: string[];
   theme: string;
   now: Date;
+  /** The hidden things, for `secrets` and for what `mount` can find. */
+  secrets: { id: string; name: string; hint: string; found: boolean }[];
 };
 
 export type Session = { cwd: string; prevCwd: string; history: string[]; fs: FsNode };
@@ -49,6 +51,12 @@ export type Result = {
   /** Power the monitor off and back on (the `rm -rf /` joke). */
   prank?: boolean;
   konami?: boolean;
+  /** Calls the desktop's cat. */
+  cat?: boolean;
+  /** Blue screen. */
+  crash?: boolean;
+  /** The floppy went in. */
+  mounted?: boolean;
 };
 
 /* ---- filesystem ---------------------------------------------------- */
@@ -116,6 +124,7 @@ export function makeFs(real: Record<string, string> = {}): FsNode {
   put("/dev/null", file(""));
   put("/dev/zero", file("\0\0\0\0\0\0\0\0\n"));
   put("/dev/urandom", file("(the entropy pool is on a coffee break)\n"));
+  put("/dev/fd0", file("(a drive light, blinking)\n"));
   put("/tmp/.keep", file(""));
   put("/bin/sh", file("#!/bin/sh\n"));
   return root;
@@ -286,6 +295,22 @@ const wipe: Result = {
   ],
   prank: true,
 };
+
+export const rot13 = (text: string) =>
+  text.replace(/[a-z]/gi, (ch) => {
+    const base = ch <= "Z" ? 65 : 97;
+    return String.fromCharCode(((ch.charCodeAt(0) - base + 13) % 26) + base);
+  });
+
+/** What was on the disk in the basement (see secrets.ts for the trail). */
+const FLOPPY = dir({
+  "README.1ST": file(
+    "NIGHT DRIVE (C) 1986. Disk 1 of 1.\nThe game's still on this machine. I hid how to start it in secret.txt.\nIt's encrypted, for security. (`rot13` ships with the OS.)\n"
+  ),
+  "secret.txt": file(
+    rot13("The clock by the door still works. Wind it seven times, one press after another.\n")
+  ),
+});
 
 const trapped = () =>
   ok("You are now trapped in vim.", "(Type :q to escape. Or just :wq, it's fine.)");
@@ -631,6 +656,37 @@ const COMMANDS: Record<string, Cmd> = {
       theme: "hotdog",
     }),
   },
+  mount: {
+    desc: "(hidden) put a disk in",
+    run: (args, s, c) => {
+      if (args[0] !== "/dev/fd0") return err("usage: mount <device>");
+      if (!c.secrets.some((x) => x.id === "basement" && x.found))
+        return err("mount: /dev/fd0: no medium found. The drive is empty. Whose disk is it?");
+      if (s.fs.type === "dir") s.fs.children.mnt = dir({ floppy: FLOPPY });
+      return {
+        out: ["*clunk* *whirr* *grind*", "/dev/fd0 mounted on /mnt/floppy (2 files, 1.4 MB)"],
+        mounted: true,
+      };
+    },
+  },
+  rot13: {
+    desc: "(hidden) military-grade encryption, twice for safety",
+    run: (args, s) => {
+      if (!args.length) return err("usage: rot13 <file | text…>");
+      const node = getNode(s.fs, resolvePath(s.cwd, args[0] as string));
+      const text = node?.type === "file" ? node.content : args.join(" ");
+      return ok(...rot13(text).trimEnd().split("\n"));
+    },
+  },
+  meow: { desc: "(hidden) here, puss", run: () => ({ out: ["…a bell jingles."], cat: true }) },
+  secrets: {
+    desc: "(hidden) what's hidden",
+    run: (_a, _s, c) =>
+      ok(
+        `Found ${c.secrets.filter((x) => x.found).length} of ${c.secrets.length}.`,
+        ...c.secrets.map((x) => `  ${x.found ? "[x]" : "[ ]"} ${x.found ? x.name : x.hint}`)
+      ),
+  },
   "42": {
     desc: "(hidden) the answer",
     run: () => ok("The answer to life, the universe and everything. Now, what was the question?"),
@@ -669,6 +725,10 @@ export function run(line: string, s: Session, c: Ctx): Result {
   if (text.toLowerCase().replace(/[,\s]+/g, " ") === KONAMI_WORDS)
     return COMMANDS.konami?.run([], s, c) ?? ok();
   if (/^rm\s+-rf?\s+\/\s+--no-preserve-root$/.test(text)) return wipe;
+
+  // The fork bomb, whatever the spacing.
+  if (text.replace(/\s/g, "") === ":(){:|:&};:")
+    return { out: ["ay-sh: fork: fork: fork: fork: for"], crash: true };
 
   const words = tokenize(text);
   if (!words) return err("ay-sh: unterminated quote");

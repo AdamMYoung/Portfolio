@@ -9,6 +9,7 @@ export const source = (file: string) => readFile(path.join(process.cwd(), "conte
 export const toMarkdown = (mdx: string) =>
   mdx
     .replace(/^export const meta = \{[\s\S]*?\n\};\n/m, "")
+    .replace(/^<\/?section[^>]*>\n\n?/gm, "")
     .replace(/<p[^>]*>([\s\S]*?)<\/p>/g, "_$1_")
     .replace(
       /<ul[^>]*>([\s\S]*?)<\/ul>/g,

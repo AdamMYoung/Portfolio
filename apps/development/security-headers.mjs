@@ -22,7 +22,15 @@ export function securityHeaders() {
     "font-src": ["'self'", "data:", ...posthog],
     "connect-src": ["'self'", "data:", "blob:", ...posthog, ...(development ? ["ws:"] : [])],
     "worker-src": ["'self'", "blob:"],
-    "frame-src": ["'self'"],
+    // What the in-app browser shows (LIVE_HOSTS and ARCHIVE in app/programs/browser/nav.ts).
+    "frame-src": [
+      "'self'",
+      "https://photography.adammyoung.com",
+      "https://byhand.studio",
+      "https://chronicle.adammyoung.com",
+      "https://blurdle.fun",
+      "https://web.archive.org",
+    ],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],

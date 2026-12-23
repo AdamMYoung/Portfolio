@@ -7,9 +7,10 @@ interface ProjectLinkProps {
   href?: string;
   title: string;
   children: ReactNode;
+  className?: string;
 }
 
-export function ProjectLink({ href, title, children }: ProjectLinkProps) {
+export function ProjectLink({ href, title, children, className }: ProjectLinkProps) {
   const handleClick = () => {
     if (href) {
       capture("project_link_clicked", { project_title: title, project_url: href });
@@ -17,7 +18,13 @@ export function ProjectLink({ href, title, children }: ProjectLinkProps) {
   };
 
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" onClick={handleClick}>
+    <a
+      className={className}
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={handleClick}
+    >
       {children}
     </a>
   );

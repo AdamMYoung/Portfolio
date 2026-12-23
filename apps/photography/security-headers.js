@@ -26,7 +26,9 @@ function securityHeaders() {
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],
-    "frame-ancestors": ["'self'"],
+    // The development site's in-app browser shows this one. Browsers that know
+    // frame-ancestors ignore X-Frame-Options below.
+    "frame-ancestors": ["'self'", "https://www.adammyoung.com"],
   };
 
   return [

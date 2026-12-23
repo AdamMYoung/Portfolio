@@ -10,7 +10,7 @@
   gap: var(--space-2);
   height: 100%;
   min-height: 0;
-  color: var(--window-fg);
+  color: var(--color-phosphor);
   font-family: var(--font-mono);
 }
 
@@ -60,7 +60,7 @@
 }
 .pg-game__hint {
   font-size: var(--text-xs);
-  color: #4a4a5c;
+  color: var(--color-phosphor-dim);
 }
 
 /* on-screen controls (touch) */
@@ -118,6 +118,128 @@
 .pg-dpad--horizontal .pg-dpad__fire {
   background: var(--sw-magenta-500);
   color: #fff;
+}
+
+/* ---- The 8-bit cabinet --------------------------------------------- */
+.pg-game--pixel .pg-game__stage {
+  aspect-ratio: 160 / 144;
+  background: #0b0420;
+}
+.pg-game--pixel .pg-game__stage canvas {
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* ---- The shelf ------------------------------------------------------- */
+.pg-shelf {
+  container-type: inline-size;
+}
+.pg-shelf__title {
+  margin: 0;
+  font: 400 var(--text-xl) / 1.1 var(--font-display);
+  color: #fff;
+  text-shadow:
+    0 0 6px var(--color-accent-2),
+    0 0 18px var(--color-accent);
+}
+.pg-shelf__sub {
+  margin: var(--space-1) 0 var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-phosphor-dim);
+}
+.pg-shelf__carts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.5rem), 1fr));
+  gap: var(--space-4);
+}
+/* A cartridge: ridged shoulders, a label, a connector edge along the bottom. */
+.pg-cart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 18px var(--space-3) var(--space-4);
+  font: inherit;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  text-align: left;
+  color: var(--color-phosphor);
+  background:
+    repeating-linear-gradient(90deg, var(--rd-bevel-dark) 0 2px, transparent 2px 6px) top / 100% 8px
+      no-repeat,
+    repeating-linear-gradient(90deg, #b98a3a 0 5px, var(--rd-plastic-900) 5px 9px) bottom / 100% 5px
+      no-repeat,
+    var(--rd-plastic-700);
+  border: 2px solid;
+  border-color: var(--rd-bevel-light) var(--rd-bevel-dark) var(--rd-bevel-dark)
+    var(--rd-bevel-light);
+  border-radius: 6px 6px 0 0;
+  cursor: var(--crt-cursor-hand, pointer);
+  transition:
+    translate var(--dur-fast) steps(3),
+    box-shadow var(--dur-fast) linear;
+}
+.pg-cart:hover,
+.pg-cart:focus-visible {
+  translate: 0 -6px;
+  box-shadow:
+    0 6px 0 rgba(0, 0, 0, 0.4),
+    0 0 24px rgba(var(--cart-rgb), 0.45);
+}
+.pg-cart:active {
+  translate: 0 2px;
+}
+.pg-cart:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.pg-cart__label {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-2) var(--space-2);
+  background:
+    linear-gradient(rgba(var(--cart-rgb), 0.32), rgba(var(--cart-rgb), 0.08)), var(--sw-void-800);
+  border: 1px solid rgba(var(--cart-rgb), 0.7);
+  border-radius: 3px;
+}
+.pg-cart__art {
+  width: 72px;
+  height: 72px;
+}
+.pg-cart:hover .pg-cart__art {
+  animation: pg-hop 420ms steps(2) infinite;
+}
+@keyframes pg-hop {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.pg-cart__name {
+  font: 400 1.35rem / 1 var(--font-display);
+  color: rgb(var(--cart-rgb));
+}
+.pg-cart__blurb {
+  flex: 1;
+}
+.pg-cart__best {
+  color: var(--color-phosphor-dim);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-cart {
+    transition: none;
+  }
+  .pg-cart:hover .pg-cart__art {
+    animation: none;
+  }
+}
+:root[data-motion="off"] .pg-cart {
+  transition: none;
+}
+:root[data-motion="off"] .pg-cart:hover .pg-cart__art {
+  animation: none;
 }
 
 /* ================================================================= *

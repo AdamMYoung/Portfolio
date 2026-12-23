@@ -24,7 +24,7 @@ These are only used by the development site. They ship TypeScript source
 | `@portfolio/design-tokens` | Single source of truth for the look: `tokens.css` (CSS custom properties), a Tailwind v4 `@theme` bridge, and a JS palette mirror for canvas code.                    |
 | `@portfolio/crt`           | The CRT + synthwave stage, pure CSS: `<CrtStage>`, `<CrtScreen>`, `<SynthwaveBackground>`, motion and gyro toggles, and parallax/tilt hooks.                          |
 | `@portfolio/ui`            | Retro window manager rendered inside the screen: `<WindowManagerProvider>` / `useWindows`, draggable `<Window>`, `<DesktopIcon>`, `<Taskbar>`, `<Clock>`, `<Button>`. |
-| `@portfolio/games`         | Easter eggs, one lazy module each: `snake`, `space-invaders` (PixiJS v8), `matrix` (canvas), `hacker` (DOM).                                                          |
+| `@portfolio/games`         | Easter eggs, one lazy module each: `snake`, `space-invaders` (PixiJS v8), `matrix` (canvas), `hacker` (DOM), and `arcade` (8-bit games on a plain canvas).            |
 | `tsconfig`                 | Shared TS configs (`library.json` and `next.json` for development and the packages, `base.json` / `nextjs.json` for photography).                                     |
 
 ## Getting started

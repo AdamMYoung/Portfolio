@@ -482,6 +482,41 @@ body {
   gap: var(--space-2) var(--space-3);
   margin-bottom: var(--space-3);
 }
+.scores__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.scores .scores__head h2 {
+  margin: 0 auto 0 0;
+  border: 0;
+}
+.scores__tab {
+  padding: 2px 10px;
+  font: 600 var(--text-xs) / 1.6 var(--font-mono);
+  color: var(--color-phosphor-dim);
+  background: none;
+  border: 1px solid rgba(var(--glow-rgb), 0.3);
+  cursor: var(--crt-cursor-hand, pointer);
+}
+.scores__tab:hover,
+.scores__tab[aria-pressed="true"] {
+  color: #fff;
+  border-color: var(--color-accent);
+  background: rgba(var(--accent-rgb), 0.18);
+}
+.scores__foot {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--color-phosphor-dim);
+}
+@media (hover: none) {
+  .scores__tab {
+    min-height: 40px;
+  }
+}
 .scores input {
   width: 4.5ch;
   padding: 0 6px;
@@ -492,6 +527,31 @@ body {
   color: var(--sw-amber-400);
   background: #05010f;
   border: 1px solid rgba(var(--glow-rgb), 0.5);
+}
+
+/* ---- Who's online, beside the clock ---- */
+.online {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  color: var(--color-phosphor);
+}
+.online__lamp {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5eea8d;
+  box-shadow: 0 0 8px #5eea8d;
+}
+@media (max-width: 640px) {
+  .online__word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 /* ---- The heart at the end of a post ---- */

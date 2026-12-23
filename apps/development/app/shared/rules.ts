@@ -4,12 +4,25 @@ import { SECRETS } from "../secrets.ts";
 
 export type Entry = { id: string; name: string; text: string; at: string };
 export type Score = { who: string; score: number };
-export type Boards = Record<string, Score[]>;
+/** One game's boards: this week's, everyone's best ever, and last week's winner. */
+export type GameBoards = { week: Score[]; all: Score[]; champion: Score | null };
+export type Boards = Record<string, GameBoards>;
 export type Counts = Record<string, number>;
 
 export const NAME_MAX = 30;
 export const TEXT_MAX = 280;
 export const BOARD_SIZE = 5;
+
+/** How often an open tab says it's still there, and how long that lasts. */
+export const HERE_EVERY_MS = 60_000;
+export const HERE_FOR_SECONDS = 150;
+
+/** The Monday a moment's week began on (UTC), as 2026-12-21. `ago` is in weeks. */
+export function weekOf(now: number, ago = 0): string {
+  const d = new Date(now);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) - ago * 7);
+  return d.toISOString().slice(0, 10);
+}
 
 /** The most a run could plausibly score. The board runs on trust (the score is
  *  sent by the page), so this only keeps out the silliest numbers. */

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CARTS, HIDDEN_CART } from "../../../../packages/games/src/arcade/carts.ts";
-import { CEILINGS, clean, initials, refusal } from "./rules.ts";
+import { CEILINGS, clean, initials, refusal, weekOf } from "./rules.ts";
 import { createState, KEYS, networkOf, type Store } from "./state.ts";
 
 function fake() {
@@ -20,6 +20,7 @@ function fake() {
       s.set(m.member, Math.max(m.score, s.get(m.member) ?? 0));
       sets.set(k, s);
     },
+    expire: async () => 1,
     zremrangebyrank: async (k, a, b) => {
       const all = sorted(k);
       const end = all.length + b;
@@ -39,13 +40,26 @@ function fake() {
     hmget: async (_k, ...f) => Object.fromEntries(f.map((x) => [x, hash.get(x) ?? null])),
     multi: () => {
       let count = 0;
+      let last: unknown[] | null = null;
+      const set = (k: string) => {
+        if (!sets.has(k)) sets.set(k, new Map());
+        return sets.get(k) as Map<string, number>;
+      };
       return {
+        zadd: (k, m) => set(k).set(m.member, m.score),
+        zremrangebyscore: (k, a, b) => {
+          for (const [m, s] of set(k)) if (s >= a && s <= b) set(k).delete(m);
+        },
+        expire: () => 1,
+        zcard: (k) => {
+          last = [1, 0, 1, set(k).size];
+        },
         set: (k) => keys.has(k) || keys.set(k, 0),
         incr: (k) => {
           count = (keys.get(k) ?? 0) + 1;
           keys.set(k, count);
         },
-        exec: async () => [null, count],
+        exec: async () => last ?? [null, count],
       };
     },
   };
@@ -58,7 +72,8 @@ const post = (body: unknown, headers: Record<string, string> = {}) =>
     headers: { "content-type": "application/json", "x-real-ip": "203.0.113.9", ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
-const make = (store: Store | null) => createState({ store, secret: "s", posts: ["first-post"] });
+const make = (store: Store | null, now?: () => number) =>
+  createState({ store, secret: "s", posts: ["first-post"], now });
 
 test("an entry goes in clean, comes back out, and is limited to a few at a time", async () => {
   const { store, keys } = fake();
@@ -110,13 +125,54 @@ test("a board keeps each player's best, highest first", async () => {
   await add("abc", 100);
   await add("ABC", 50);
   const res = await add("XYZ", 300);
-  assert.deepEqual(((await res.json()) as { board: unknown }).board, [
+  assert.deepEqual(((await res.json()) as { boards: { all: unknown } }).boards.all, [
     { who: "XYZ", score: 300 },
     { who: "ABC", score: 100 },
   ]);
   for (const bad of [0, -1, 1.5, 1e9, "9", null]) assert.equal((await add("ABC", bad)).status, 400);
   assert.equal((await add("ABC", 5, "toString")).status, 400);
   assert.equal((await add("TOOLONG", 5)).status, 400);
+});
+
+test("the week's board starts again on Monday and remembers who won", async () => {
+  let now = Date.UTC(2026, 11, 27, 23, 59); // Sunday
+  const api = make(fake().store, () => now);
+  const add = async (who: string, score: number) => {
+    const res = await api.addScore(post({ game: "patterns", who, score }));
+    return ((await res.json()) as { boards: { week: unknown; all: unknown; champion: unknown } })
+      .boards;
+  };
+  await add("ANN", 90);
+  assert.equal((await add("BOB", 40)).champion, null);
+  now += 60_000;
+  assert.deepEqual(await add("BOB", 50), {
+    week: [{ who: "BOB", score: 50 }],
+    all: [
+      { who: "ANN", score: 90 },
+      { who: "BOB", score: 50 },
+    ],
+    champion: { who: "ANN", score: 90 },
+  });
+  assert.equal(weekOf(Date.UTC(2026, 11, 21)), "2026-12-21");
+  assert.equal(weekOf(Date.UTC(2027, 0, 3)), "2026-12-28");
+  assert.equal(weekOf(Date.UTC(2027, 0, 3), 1), "2026-12-21");
+});
+
+test("online counts each network once and forgets the ones that leave", async () => {
+  let now = 1_000_000_000;
+  const { store } = fake();
+  const api = make(store, () => now);
+  const here = async (ip: string) =>
+    ((await (await api.here(post({}, { "x-real-ip": ip }))).json()) as { online: number }).online;
+  assert.equal(await here("203.0.113.1"), 1);
+  assert.equal(await here("203.0.113.1"), 1);
+  assert.equal(await here("203.0.113.2"), 2);
+  now += 100_000;
+  assert.equal(await here("203.0.113.2"), 2);
+  now += 100_000;
+  assert.equal(await here("203.0.113.2"), 1);
+  assert.equal((await api.here(post({}, { "sec-fetch-site": "cross-site" }))).status, 403);
+  assert.equal(((await (await make(null).here(post({}))).json()) as { online: number }).online, 0);
 });
 
 test("only known things are counted", async () => {

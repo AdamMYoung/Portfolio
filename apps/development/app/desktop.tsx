@@ -28,6 +28,7 @@ import { capture } from "./consent";
 import { CookieSettingsButton } from "./cookie-banner";
 import { type DesktopApi, DesktopContext } from "./desktop-context";
 import { trackPointer } from "./glow";
+import { Online } from "./online";
 import { BLOG_ID, hasRoute, isBlogPath, panelAt, pathOf, titleOf } from "./routes";
 import { findSecret, found, NONE, onSecret } from "./secrets";
 import { SecretsLayer } from "./secrets-layer";
@@ -516,7 +517,12 @@ function DesktopInner({
           <SecretsLayer onOpenPanel={api.openPanel} />
         </div>
 
-        <Taskbar brand="AY//OS" start={<StartMenu items={menu} />} onClock={windClock} />
+        <Taskbar
+          brand="AY//OS"
+          start={<StartMenu items={menu} />}
+          tray={<Online />}
+          onClock={windClock}
+        />
       </div>
     </DesktopContext>
   );

@@ -7,26 +7,33 @@ import {
   clean,
   counters,
   type Entry,
+  type GameBoards,
+  HERE_FOR_SECONDS,
   initials,
   isScore,
   NAME_MAX,
   refusal,
   TEXT_MAX,
+  weekOf,
 } from "./rules.ts";
 
-/** The API behind everything visitors share: the guestbook, the arcade's boards
- *  and the counters. The store is passed in, so it's tested without Redis. With
+/** The API behind everything visitors share: the guestbook, the arcade's boards,
+ *  the counters and who's here. The store is passed in, so it's tested without Redis. With
  *  none configured, reads say `persisted: false` and the desktop keeps things in
  *  the visitor's own browser instead. */
 
 export const KEYS = {
   guestbook: "ay:guestbook:v1",
   counts: "ay:counts:v1",
+  online: "ay:online:v1",
   board: (game: string) => `ay:scores:v1:${game}`,
+  week: (week: string, game: string) => `ay:scores:v1:week:${week}:${game}`,
 };
 const KEEP_ENTRIES = 500;
 const SHOW_ENTRIES = 50;
 const KEEP_SCORES = 100;
+/** Long enough to name last week's winner until the week is out. */
+const KEEP_WEEK_SECONDS = 15 * 24 * 60 * 60;
 const MAX_BODY = 4096;
 
 /** The parts of @upstash/redis used here. */
@@ -39,6 +46,7 @@ export type Store = {
     opts: { gt: true },
     member: { score: number; member: string }
   ): Promise<unknown>;
+  expire(key: string, seconds: number): Promise<unknown>;
   zremrangebyrank(key: string, start: number, stop: number): Promise<number>;
   zrange(
     key: string,
@@ -51,6 +59,10 @@ export type Store = {
   multi(): {
     set(key: string, value: number, opts: { ex: number; nx: true }): unknown;
     incr(key: string): unknown;
+    zadd(key: string, member: { score: number; member: string }): unknown;
+    zremrangebyscore(key: string, min: number, max: number): unknown;
+    expire(key: string, seconds: number): unknown;
+    zcard(key: string): unknown;
     exec(): Promise<unknown[]>;
   };
 };
@@ -88,23 +100,30 @@ export function createState({
   store,
   secret,
   posts,
+  now = Date.now,
 }: {
   store: Store | null;
   secret: string;
   posts: readonly string[];
+  now?: () => number;
 }) {
   const known = counters(posts);
 
-  /** Fails open: a limiter that can't be reached mustn't stop everyone. */
-  async function overLimit(db: Store, req: Request, what: keyof typeof LIMITS) {
+  /** Who's asking, as a keyed hash: the address itself is never stored. */
+  function callerOf(req: Request): string | null {
     // Vercel sets both headers itself, replacing anything the caller sent.
     const ip = (req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for") ?? "")
       .split(",")[0]
       ?.trim();
-    if (!ip) return false;
+    if (!ip) return null;
+    return createHmac("sha256", secret).update(networkOf(ip)).digest("hex").slice(0, 32);
+  }
+
+  /** Fails open: a limiter that can't be reached mustn't stop everyone. */
+  async function overLimit(db: Store, req: Request, what: keyof typeof LIMITS) {
+    const id = callerOf(req);
+    if (!id) return false;
     const { max, seconds } = LIMITS[what];
-    // Only a keyed hash is stored, and only until the window ends.
-    const id = createHmac("sha256", secret).update(networkOf(ip)).digest("hex").slice(0, 32);
     const key = `ay:rl:${what}:${id}`;
     try {
       const tx = db.multi();
@@ -165,6 +184,15 @@ export function createState({
 
   const slowDown = () => json({ error: "That's a lot at once. Try again in a few minutes." }, 429);
 
+  async function boardsOf(db: Store, game: string): Promise<GameBoards> {
+    const [week, all, before] = await Promise.all([
+      top(db, KEYS.week(weekOf(now()), game)),
+      top(db, KEYS.board(game)),
+      top(db, KEYS.week(weekOf(now(), 1), game), 1),
+    ]);
+    return { week, all, champion: before[0] ?? null };
+  }
+
   return {
     readGuestbook: read({ entries: [] as Entry[] }, async (db) => ({
       entries: (await db.lrange(KEYS.guestbook, 0, SHOW_ENTRIES - 1)).filter(isEntry),
@@ -184,8 +212,8 @@ export function createState({
 
     readScores: read({ boards: {} as Boards }, async (db) => {
       const games = Object.keys(CEILINGS);
-      const tables = await Promise.all(games.map((g) => top(db, g)));
-      return { boards: Object.fromEntries(games.map((g, i) => [g, tables[i] ?? []])) };
+      const tables = await Promise.all(games.map((g) => boardsOf(db, g)));
+      return { boards: Object.fromEntries(games.map((g, i) => [g, tables[i] as GameBoards])) };
     }),
 
     /** One line on a board for each set of initials: their best. */
@@ -195,11 +223,37 @@ export function createState({
       if (!isScore(body.game, body.score)) return json({ error: "Bad request." }, 400);
       if (await limited()) return slowDown();
       const game = body.game as string;
-      const key = KEYS.board(game);
-      await db.zadd(key, { gt: true }, { score: body.score, member: who });
-      await db.zremrangebyrank(key, 0, -KEEP_SCORES - 1);
-      return json({ board: await top(db, game), persisted: true }, 201);
+      const score = body.score;
+      const week = KEYS.week(weekOf(now()), game);
+      await Promise.all(
+        [KEYS.board(game), week].map(async (key) => {
+          await db.zadd(key, { gt: true }, { score, member: who });
+          await db.zremrangebyrank(key, 0, -KEEP_SCORES - 1);
+        })
+      );
+      await db.expire(week, KEEP_WEEK_SECONDS);
+      return json({ boards: await boardsOf(db, game), persisted: true }, 201);
     }),
+
+    /** Marks the caller as here and says how many are. One network counts once,
+     *  however many tabs it has open, and is forgotten soon after it goes quiet. */
+    here: async (req: Request) => {
+      if (!store) return json({ online: 0, persisted: false });
+      const site = req.headers.get("sec-fetch-site");
+      if (site && site !== "same-origin") return json({ error: "Not from there." }, 403);
+      try {
+        const at = now();
+        const tx = store.multi();
+        tx.zadd(KEYS.online, { score: at, member: `n:${callerOf(req) ?? "local"}` });
+        tx.zremrangebyscore(KEYS.online, 0, at - HERE_FOR_SECONDS * 1000);
+        tx.expire(KEYS.online, HERE_FOR_SECONDS);
+        tx.zcard(KEYS.online);
+        const online = Number((await tx.exec())[3]) || 0;
+        return json({ online, persisted: true });
+      } catch {
+        return json({ online: 0, persisted: false });
+      }
+    },
 
     readCounts: read({ counts: {} as Counts }, async (db) => {
       const stored = (await db.hmget(KEYS.counts, ...known)) ?? {};
@@ -216,8 +270,8 @@ export function createState({
   };
 }
 
-async function top(db: Store, game: string) {
-  const flat = await db.zrange(KEYS.board(game), 0, BOARD_SIZE - 1, {
+async function top(db: Store, key: string, size = BOARD_SIZE) {
+  const flat = await db.zrange(key, 0, size - 1, {
     rev: true,
     withScores: true,
   });

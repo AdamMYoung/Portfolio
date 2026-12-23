@@ -1,7 +1,7 @@
 /** The browser's side of app/api. Everything resolves to null when the shared
  *  state can't be reached (or isn't set up), and callers fall back to what's in
  *  this browser. */
-import type { Boards, Counts, Entry, Score } from "./rules";
+import type { Boards, Counts, Entry, GameBoards } from "./rules";
 
 async function get<T>(what: string): Promise<T | null> {
   try {
@@ -37,11 +37,17 @@ export const sign = (name: string, text: string) =>
 
 export const getBoards = async () => (await get<{ boards: Boards }>("scores"))?.boards ?? null;
 export const sendScore = (game: string, who: string, score: number) =>
-  post<{ board: Score[] }>("scores", { game, who, score });
+  post<{ boards: GameBoards }>("scores", { game, who, score });
 
 export const getCounts = async () => (await get<{ counts: Counts }>("counts"))?.counts ?? null;
 /** Adds one and says what it came to. */
 export async function count(name: string): Promise<number | null> {
   const reply = await post<{ count: number }>("counts", { name });
   return reply && "count" in reply ? reply.count : null;
+}
+
+/** Says this tab is still open; how many people are, or null. */
+export async function stillHere(): Promise<number | null> {
+  const reply = await post<{ online: number }>("online", {});
+  return reply && "online" in reply ? reply.online : null;
 }

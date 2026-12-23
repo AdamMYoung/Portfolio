@@ -446,9 +446,9 @@ function DesktopInner({
     },
     {
       id: "fullscreen",
-      label: "Full screen",
+      label: "Monitor view",
       icon: "🖥️",
-      checked: fullscreen,
+      checked: !fullscreen,
       onSelect: toggleFullscreen,
     },
     {

@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { capture } from "./consent";
 import { CAT_EVENT, CRASH_EVENT, found, SECRET_EVENT, SECRETS } from "./secrets";
+import { count } from "./shared/client";
 
 const DeskCat = dynamic(() => import("./desk-cat"), { ssr: false });
 const BlueScreen = dynamic(() => import("./blue-screen"), { ssr: false });
@@ -25,6 +26,7 @@ export function SecretsLayer({ onOpenPanel }: { onOpenPanel: (id: string) => voi
       const secret = SECRETS.find((s) => s.id === id);
       if (!secret) return;
       capture("easter_egg", { name: id });
+      count(`secret:${id}`);
       setNote({ name: secret.name, count: found().length });
       clearTimeout(hide);
       hide = setTimeout(() => setNote(null), 8000);

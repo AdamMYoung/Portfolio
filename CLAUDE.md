@@ -40,6 +40,9 @@ just-published versions; pick an older release rather than bypassing it.
   namespaces: `crt-*`, `sw-*` (crt), `rd-*` (ui), `pg-*` (games), `nv-*` (the desktop's web browser).
 - Keep the initial JS bundle lean: content stays in Server Components; anything
   pulling PixiJS must be behind `dynamic(() => import(...), { ssr: false })`.
+- Shared state in `apps/development` goes through `app/shared` (`rules.ts` validates on both sides,
+  `state.ts` is the tested API, `server.ts` the only Redis client; keys start `ay:`). Everything must
+  still work with no Redis configured, and anything new stored needs a line on the privacy page.
 - Analytics: never `import posthog from "posthog-js"` in components. Call
   `capture()` from the app's `consent.ts`, which lazy-loads PostHog only after
   consent. PostHog is the only analytics (plus cookieless Vercel Analytics).

@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import bundleAnalyzer from "@next/bundle-analyzer";
 import createMDX from "@next/mdx";
 import { securityHeaders } from "./security-headers.mjs";
@@ -5,6 +6,14 @@ import { securityHeaders } from "./security-headers.mjs";
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // The posts that can be liked, fixed at build: the API can't count on finding
+  // content/ on disk once it's deployed.
+  env: {
+    BLOG_SLUGS: readdirSync(new URL("./content/blog", import.meta.url))
+      .filter((f) => f.endsWith(".md"))
+      .map((f) => f.slice(0, -3))
+      .join(","),
+  },
   poweredByHeader: false,
   // Auto-memoises the client components (desktop, window manager, games), so
   // dragging a window or ticking the clock doesn't re-render the whole tree.

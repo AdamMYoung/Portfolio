@@ -56,6 +56,13 @@ JSON-LD all read.
 - **Keyboard shortcuts** (`app/shortcuts.ts`): all Alt plus a key; Alt+/ lists them.
 - **Secrets** (`app/secrets.ts` is the list and spoils them all): kept in localStorage, announced by
   `secrets-layer.tsx`, listed in the start menu once one has been found.
+- **Shared state** (`app/shared`, `app/api`): the guestbook, arcade high scores, blog likes, the
+  visitor counter, cat strokes and how often each secret has been found, in Upstash Redis. `rules.ts`
+  says what may go in, `state.ts` is the API with the store passed in (tested), and only `server.ts`
+  touches Redis. See `.env.example` for the variables. With none set the guestbook stays in the
+  visitor's browser and the rest isn't shown. Entries go live at once, minus links and the worst
+  words; to delete one, remove it from the `ay:guestbook:v1` list in Upstash's data browser, or a
+  player from `ay:scores:v1:<game>`. Scores are sent by the page, so the board runs on trust.
 - **Pages** share the blog's surface through `app/panel-page.tsx`; each has an accent in
   `globals.css`. Cards light up under the pointer (`app/glow.ts`).
 - **Themes**: synthwave, amber, green, ice, mono (+ two hidden). `theme <name>` in the terminal,

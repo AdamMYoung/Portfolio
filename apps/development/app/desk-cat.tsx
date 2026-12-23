@@ -3,11 +3,16 @@
 import { PixelArt } from "@portfolio/games/pixel-art";
 import { useEffect, useState } from "react";
 import { findSecret } from "./secrets";
+import { count } from "./shared/client";
+
+/** Strokes it will put up with. */
+const ENOUGH = 4;
 
 /** A cat walks along the top of the taskbar. Stroke it and it sits down for a
  *  bit. With motion off it doesn't walk, it's just there. */
 export default function DeskCat({ onGone }: { onGone: () => void }) {
   const [petted, setPetted] = useState(0);
+  const [total, setTotal] = useState<number | null>(null);
   const [still] = useState(() => document.documentElement.dataset.motion === "off");
 
   useEffect(() => {
@@ -27,6 +32,7 @@ export default function DeskCat({ onGone }: { onGone: () => void }) {
       onClick={() => {
         setPetted((n) => n + 1);
         findSecret("cat");
+        if (petted < ENOUGH) count("cat").then((n) => n && setTotal(n));
       }}
     >
       {petted || still ? (
@@ -39,7 +45,9 @@ export default function DeskCat({ onGone }: { onGone: () => void }) {
       )}
       {petted ? (
         <span key={petted} className="desk-cat__purr">
-          {petted > 4 ? "that's enough" : "prrr ♥"}
+          {petted > ENOUGH
+            ? "that's enough"
+            : `prrr ♥${total ? ` stroke no. ${total.toLocaleString("en-GB")}` : ""}`}
         </span>
       ) : null}
     </button>

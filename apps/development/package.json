@@ -20,6 +20,7 @@
     "@portfolio/design-tokens": "*",
     "@portfolio/games": "*",
     "@portfolio/ui": "*",
+    "@upstash/redis": "^1.41.1",
     "@vercel/analytics": "^2.0.1",
     "next": "^16.5.1",
     "posthog-js": "^1.458.0",

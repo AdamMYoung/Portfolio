@@ -12,6 +12,7 @@
     "./matrix": "./src/matrix.tsx",
     "./hacker": "./src/hacker.tsx",
     "./arcade": "./src/arcade.tsx",
+    "./arcade/carts": "./src/arcade/carts.ts",
     "./arcade/slot": "./src/arcade/slot.ts",
     "./arcade/scores": "./src/arcade/scores.ts",
     "./pixel-art": "./src/PixelArt.tsx",

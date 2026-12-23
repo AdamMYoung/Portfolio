@@ -557,8 +557,8 @@ const COMMANDS: Record<string, Cmd> = {
     },
   },
   fullscreen: {
-    desc: "toggle full screen",
-    run: () => ({ out: ["Toggling full screen. Press Esc to leave."], fullscreen: true }),
+    desc: "switch between full screen and monitor view",
+    run: () => ({ out: ["Switching view. Esc also goes back to the monitor."], fullscreen: true }),
   },
   fortune: {
     desc: "a word of dubious wisdom",

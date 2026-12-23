@@ -2578,6 +2578,7 @@ __metadata:
     "@types/node": "npm:^24.19.4"
     "@types/react": "npm:^19.3.3"
     "@types/react-dom": "npm:^19.3.0"
+    "@upstash/redis": "npm:^1.41.1"
     "@vercel/analytics": "npm:^2.0.1"
     babel-plugin-react-compiler: "npm:^1.0.0"
     next: "npm:^16.5.1"

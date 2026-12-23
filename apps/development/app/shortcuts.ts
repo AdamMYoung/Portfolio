@@ -23,7 +23,7 @@ export const SHORTCUTS = [
       { key: "W", does: "Close" },
       { key: "M", does: "Minimise" },
       { key: "Enter", does: "Maximise or restore" },
-      { key: "K", does: "Full screen on or off" },
+      { key: "K", does: "Monitor view or full screen" },
     ],
   },
   {

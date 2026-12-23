@@ -2,6 +2,7 @@ import { PostArticle } from "@portfolio/blog/article";
 import { renderMarkdown } from "@portfolio/blog/markdown";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { LikeButton } from "../../like-button";
 import { PERSON_NAME, SITE_NAME, SITE_URL } from "../../site";
 import { absolute, getPost, getPosts, isoDate, postPath } from "../data";
 import { LdJson } from "../ld-json";
@@ -89,6 +90,7 @@ export default async function PostPage({ params }: Props) {
         readingMinutes={post.readingMinutes}
         tagHref={(t) => `/blog/tags/${t}`}
       />
+      <LikeButton slug={post.slug} />
     </>
   );
 }

@@ -4,6 +4,8 @@ import { PixelArt } from "@portfolio/games/pixel-art";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { EXTRAS, type ProjectSlug } from "../../project-extras";
 import { findSecret, found } from "../../secrets";
+import { count, getCounts, getEntries, sign } from "../../shared/client";
+import { clean, type Entry, NAME_MAX, refusal, TEXT_MAX } from "../../shared/rules";
 import { search, searchUrl } from "./nav";
 
 /** The made-up web. Links are buttons carrying `data-to` (a page here),
@@ -288,6 +290,36 @@ function Popup() {
   );
 }
 
+/** Counted once a visit, by whichever look at the page comes first. */
+let visit: Promise<number | null> | null = null;
+function visitorNumber(): Promise<number | null> {
+  visit ??= (async () => {
+    try {
+      if (sessionStorage.getItem("ay-counted")) return (await getCounts())?.visitors ?? null;
+      const n = await count("visitors");
+      if (n !== null) sessionStorage.setItem("ay-counted", "1");
+      return n;
+    } catch {
+      return null;
+    }
+  })();
+  return visit;
+}
+
+function Odometer() {
+  const [n, setN] = useState<number | null>(null);
+  useEffect(() => {
+    let live = true;
+    visitorNumber().then((v) => {
+      if (live) setN(v);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return <span className="nv-odo">{n === null ? "0999999" : String(n).padStart(7, "0")}</span>;
+}
+
 function Adam() {
   return (
     <div className="nv-page nv-geo">
@@ -314,7 +346,7 @@ function Adam() {
         desktop when nobody's looking
       </p>
       <p>
-        Visitors: <span className="nv-odo">0999999</span>
+        Visitors: <Odometer />
       </p>
       <p>
         <To to="http://guestbook.ay/">Sign my guestbook</To> |{" "}
@@ -332,16 +364,17 @@ function Adam() {
 
 /* ---- guestbook.ay -------------------------------------------------------- */
 
-type Entry = { name: string; text: string; at: string };
+/** Entries signed while the shared book couldn't be reached. */
 const GUESTBOOK = "ay-guestbook";
 const REGULARS: Entry[] = [
   {
+    id: "clip",
     name: "xX_paperclip_Xx",
     text: "It looks like you're writing a guestbook. Need help?",
-    at: "3 March",
+    at: "",
   },
-  { name: "webmaster", text: "test", at: "2 March" },
-  { name: "webmaster", text: "test 2 (it works!!)", at: "2 March" },
+  { id: "test2", name: "webmaster", text: "test 2 (it works!!)", at: "" },
+  { id: "test", name: "webmaster", text: "test", at: "" },
 ];
 function readEntries(): Entry[] {
   try {
@@ -353,53 +386,91 @@ function readEntries(): Entry[] {
     return [];
   }
 }
+function when(at: string): string {
+  const d = new Date(at);
+  return Number.isNaN(d.getTime())
+    ? at
+    : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+}
 
 function Guestbook() {
+  // null: still asking. false: no shared book, so this browser keeps its own.
+  const [book, setBook] = useState<Entry[] | null | false>(null);
   const [mine, setMine] = useState(readEntries);
-  const sign = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const text = String(data.get("text") ?? "").trim();
-    if (!text) return;
-    const entry = {
-      name: String(data.get("name") ?? "").trim() || "anonymous",
-      text,
-      at: new Date().toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      }),
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    getEntries().then((e) => {
+      if (live) setBook(e ?? false);
+    });
+    return () => {
+      live = false;
     };
-    const next = [entry, ...mine].slice(0, 20);
-    setMine(next);
-    try {
-      localStorage.setItem(GUESTBOOK, JSON.stringify(next));
-    } catch {}
-    e.currentTarget.reset();
+  }, []);
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const name = clean(data.get("name"), NAME_MAX) || "anonymous";
+    const text = clean(data.get("text"), TEXT_MAX);
+    const no = refusal(name, text);
+    if (no) return setNote(no);
+    if (book === false) {
+      const next = [
+        { id: `${Date.now()}`, name, text, at: new Date().toISOString() },
+        ...mine,
+      ].slice(0, 20);
+      setMine(next);
+      try {
+        localStorage.setItem(GUESTBOOK, JSON.stringify(next));
+      } catch {}
+    } else {
+      setBusy(true);
+      const reply = await sign(name, text);
+      setBusy(false);
+      if (!reply) return setNote("The guestbook didn't answer. Try again in a moment.");
+      if ("error" in reply) return setNote(reply.error);
+      setBook((b) => [reply.entry, ...(b || [])]);
+    }
+    setNote("Signed. Thank you!");
+    form.reset();
   };
+
   return (
     <div className="nv-page">
       <h1>Guestbook</h1>
       <p className="nv-dim">
-        Only you can see what you write: it's saved in your browser and never sent anywhere.
+        {book === false
+          ? "The shared book is closed at the moment, so only you will see what you write."
+          : "Everyone who visits can read this, so leave out anything private."}
       </p>
-      <form className="nv-sign" onSubmit={sign}>
-        <input name="name" placeholder="Your handle" aria-label="Your handle" maxLength={30} />
+      <form className="nv-sign" onSubmit={submit}>
+        <input
+          name="name"
+          placeholder="Your handle"
+          aria-label="Your handle"
+          autoComplete="off"
+          maxLength={NAME_MAX}
+        />
         <textarea
           name="text"
           placeholder="Say something nice"
           aria-label="Message"
           rows={2}
-          maxLength={280}
+          maxLength={TEXT_MAX}
         />
-        <button type="submit" className="rd-btn">
-          Sign it
+        <button type="submit" className="rd-btn" disabled={busy || book === null}>
+          {busy ? "Signing…" : "Sign it"}
         </button>
+        <p role="status">{note}</p>
       </form>
       <ul className="nv-entries">
-        {[...mine, ...REGULARS].map((e, i) => (
-          <li key={`${i}-${e.text}`}>
-            <strong>{e.name}</strong> <span className="nv-dim">{e.at}</span>
+        {[...(book || mine), ...REGULARS].map((e) => (
+          <li key={e.id}>
+            <strong>{e.name}</strong> <span className="nv-dim">{when(e.at)}</span>
             <p>{e.text}</p>
           </li>
         ))}

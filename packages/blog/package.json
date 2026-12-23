@@ -37,9 +37,9 @@
   "devDependencies": {
     "@types/hast": "^3.0.4",
     "@types/node": "^24.19.4",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "react": "^19.3.1",
     "tsconfig": "*",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }

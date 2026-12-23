@@ -11,22 +11,22 @@
     "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \"src/**/*.test.ts\" \"scripts/**/*.test.mjs\""
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1187.0",
-    "@aws-sdk/signature-v4-crt": "^3.1187.0",
+    "@aws-sdk/client-s3": "^3.1194.0",
+    "@aws-sdk/signature-v4-crt": "^3.1194.0",
     "@headlessui/react": "^2.2.10",
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
-    "@next/mdx": "^16.5.1",
+    "@next/mdx": "^16.5.3",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@react-three/postprocessing": "^3.2.2",
     "@upstash/redis": "^1.41.1",
     "@vercel/analytics": "^2.0.1",
-    "aws-crt": "^1.33.5",
+    "aws-crt": "^1.33.6",
     "dayjs": "^1.11.23",
-    "exifreader": "^4.57.0",
-    "next": "^16.5.1",
-    "posthog-js": "^1.458.0",
+    "exifreader": "^4.58.0",
+    "next": "^16.5.3",
+    "posthog-js": "^1.467.2",
     "postprocessing": "^6.39.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -40,11 +40,11 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^24.19.4",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "tailwindcss": "^4.3.5",
     "tsconfig": "*",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }

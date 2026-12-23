@@ -29,13 +29,13 @@
   },
   "dependencies": {
     "@portfolio/design-tokens": "*",
-    "pixi.js": "^8.23.0"
+    "pixi.js": "^8.24.0"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "react": "^19.3.1",
     "tsconfig": "*",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }

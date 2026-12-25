@@ -283,6 +283,11 @@ body {
 }
 .project__btn,
 .rd-desktop .page a.project__btn {
+  /* Visit is a link, which unlike a button doesn't centre its own label. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1ch;
   padding: 4px 12px;
   font: 600 var(--text-xs) / 1.5 var(--font-mono);
   color: rgb(var(--card-rgb));

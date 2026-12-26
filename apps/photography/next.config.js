@@ -30,6 +30,8 @@ module.exports = {
       {
         protocol: "https",
         hostname: "images.photography.adammyoung.com",
+        // The app never adds one; any query would be a new optimiser cache entry.
+        search: "",
       },
     ],
   },
